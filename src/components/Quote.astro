@@ -1,6 +1,7 @@
 ---
-import IconBrandWhatsapp from '@tabler/icons-astro/dist/esm/icons/brand-whatsapp.mjs';
 import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import IconAsterisk from '@tabler/icons-astro/dist/esm/icons/asterisk.mjs';
+import Social from './Social.astro';
 import Lines from './Lines.astro';
 import { getSite } from '../lib/content';
 import { isValidPhone } from '../lib/whatsapp';
@@ -16,7 +17,7 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
     {cotizar.etiqueta && <span class="eyebrow">{cotizar.etiqueta}</span>}
     <h2><Lines text={cotizar.titulo} /></h2>
     {cotizar.intro && <p>{cotizar.intro}</p>}
-    <div class="quote-mark" aria-hidden="true">✳</div>
+    <div class="quote-mark" aria-hidden="true"><IconAsterisk size={140} stroke={1} /></div>
     {cotizar.nota && <span class="quote-footnote">{cotizar.nota}</span>}
   </div>
 
@@ -97,7 +98,7 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
     {
       phoneOk ? (
         <button type="submit" class="btn btn-whatsapp submit">
-          <IconBrandWhatsapp />
+          <Social name="WhatsApp" size={18} mono />
           {cotizar.boton}
           <IconArrowUpRight />
         </button>
@@ -169,7 +170,7 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
   .quote-intro h2 { margin-bottom: 26px; font-size: clamp(4.2rem, 7.5vw, 8rem); }
   .quote-intro > p { max-width: 320px; font-size: 14px; }
   .quote-intro > p { font-family: var(--font-accent); font-size: clamp(1.25rem, 1.6vw, 1.5rem); line-height: 1.35; color: var(--color-text); }
-  .quote-mark { width: max-content; margin: 30px 0; font-size: 140px; line-height: 1.1; color: var(--color-primary); }
+  .quote-mark { width: max-content; margin: 30px 0; color: var(--color-primary); }
   :global(.motion-ok) .quote-mark { animation: spin 40s linear infinite; }
   .quote-footnote { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
   .quote-form { min-width: 0; }

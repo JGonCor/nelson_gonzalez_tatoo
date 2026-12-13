@@ -1,4 +1,5 @@
 ---
+import IconAsterisk from '@tabler/icons-astro/dist/esm/icons/asterisk.mjs';
 import Img from './Img.astro';
 import Lines from './Lines.astro';
 import { getSite } from '../lib/content';
@@ -10,7 +11,7 @@ const { presentacion, ajustes } = await getSite();
     {presentacion.etiqueta && <span class="eyebrow">{presentacion.etiqueta}</span>}
     <h2><Lines text={presentacion.titulo} /></h2>
     <div class="editorial-bottom">
-      <span class="asterisk" aria-hidden="true">✳</span>
+      <span class="asterisk" aria-hidden="true"><IconAsterisk size={80} stroke={1.25} /></span>
       <p class="serif">{presentacion.texto}</p>
     </div>
   </div>
@@ -37,7 +38,7 @@ const { presentacion, ajustes } = await getSite();
   .editorial-grid { display: grid; grid-template-columns: 1.55fr 0.7fr; gap: 10%; align-items: center; }
   h2 { font-size: clamp(3.4rem, 6.6vw, 7rem); margin-bottom: 34px; }
   .editorial-bottom { display: flex; gap: 40px; align-items: center; }
-  .asterisk { font-size: 80px; line-height: 1; }
+  .asterisk { flex-shrink: 0; }
   :global(.motion-ok) .asterisk { animation: spin 30s linear infinite; }
   .editorial-bottom p { max-width: 400px; font-size: clamp(1.25rem, 1.6vw, 1.5rem); line-height: 1.3; }
   .editorial-art { transform: rotate(5deg); transition: transform 0.8s var(--ease-out); }
@@ -49,7 +50,7 @@ const { presentacion, ajustes } = await getSite();
   @media (max-width: 800px) {
     .editorial-grid { gap: 7%; grid-template-columns: 1.4fr 0.6fr; }
     .editorial-bottom { gap: 20px; }
-    .asterisk { font-size: 50px; }
+    .asterisk :global(svg) { width: 50px; height: 50px; }
   }
   @media (max-width: 600px) {
     .editorial-grid { grid-template-columns: 1fr; }

@@ -2,6 +2,7 @@
 import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
 import IconArrowDown from '@tabler/icons-astro/dist/esm/icons/arrow-down.mjs';
 import IconArrowDownRight from '@tabler/icons-astro/dist/esm/icons/arrow-down-right.mjs';
+import IconAsterisk from '@tabler/icons-astro/dist/esm/icons/asterisk.mjs';
 import Img from './Img.astro';
 import Lines from './Lines.astro';
 import { getSite } from '../lib/content';
@@ -13,7 +14,7 @@ const next = site.order.find((id) => id !== 'inicio') ?? 'cotizar';
 const focal = { left: '20%', center: '50%', right: '75%' }[inicio.encuadre];
 const city = marca.ciudad.trim();
 // Sello giratorio decorativo armado con los datos de marca (sin textos nuevos).
-const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUpperCase()).join(' ✳ ') + ' ✳ ';
+const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUpperCase()).join('  •  ') + '  •  ';
 ---
 
 <div class="hero-media">
@@ -53,11 +54,11 @@ const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUp
     <defs><path id="stamp-circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
     <text><textPath href="#stamp-circle" textLength="488" lengthAdjust="spacing">{stamp}</textPath></text>
   </svg>
-  <span>✳</span>
+  <IconAsterisk class="stamp-mark" stroke={1.5} />
 </div>
 <div class="hero-caption container">
   <a href={`#${next}`}><span class="scroll-icon"><IconArrowDown size={15} /></span> {inicio.leyenda}</a>
-  <span>{city.toUpperCase()} <span class="cross">✳</span> {marca.artista.toUpperCase()}</span>
+  <span>{city.toUpperCase()} <IconAsterisk size={24} stroke={1.5} class="cross" aria-hidden="true" /> {marca.artista.toUpperCase()}</span>
 </div>
 
 <style>
@@ -86,7 +87,7 @@ const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUp
   }
   .hero-stamp svg { width: 100%; height: 100%; overflow: visible; }
   .hero-stamp text { fill: currentColor; font: 600 11.5px var(--font-body); letter-spacing: 0.1em; }
-  .hero-stamp > span { position: absolute; font-size: clamp(30px, 3vw, 44px); color: var(--color-primary); }
+  .hero-stamp :global(.stamp-mark) { position: absolute; width: 34%; height: 34%; color: var(--color-primary); }
   .hero-caption {
     position: absolute; left: 0; right: 0; bottom: 28px; z-index: 1;
     display: flex; justify-content: space-between; align-items: center;
@@ -95,7 +96,7 @@ const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUp
   .hero-caption > a { display: flex; align-items: center; gap: 12px; }
   .scroll-icon { display: grid; place-items: center; width: 30px; height: 40px; border: 1px solid #ffffff50; border-radius: 50%; overflow: hidden; }
   .hero-caption > span { display: flex; align-items: center; gap: 18px; }
-  .cross { font-size: 28px; color: var(--color-primary); }
+  .hero-caption :global(.cross) { color: var(--color-primary); }
 
   /* Movimiento: entrada de la foto, sello giratorio, flecha de scroll y parallax ligado al scroll. */
   :global(.motion-ok) .hero-media :global(img) { animation: hero-in 2.6s var(--ease-out) both; }

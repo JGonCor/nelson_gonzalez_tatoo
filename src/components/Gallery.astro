@@ -4,8 +4,8 @@ import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.
 import IconArrowLeft from '@tabler/icons-astro/dist/esm/icons/arrow-left.mjs';
 import IconArrowRight from '@tabler/icons-astro/dist/esm/icons/arrow-right.mjs';
 import IconX from '@tabler/icons-astro/dist/esm/icons/x.mjs';
-import IconBrandWhatsapp from '@tabler/icons-astro/dist/esm/icons/brand-whatsapp.mjs';
 import Img from './Img.astro';
+import Social from './Social.astro';
 import { getSite, resolveImage } from '../lib/content';
 import { whatsappLink, workMessage } from '../lib/whatsapp';
 const { galeria, ajustes } = await getSite();
@@ -130,7 +130,7 @@ const cover = (w: (typeof works)[number]) => w.imagenes[0];
   </div>
   <div class="lightbox-actions">
     <a id="lightbox-whatsapp" class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">
-      <IconBrandWhatsapp />{galeria.botonTrabajo}
+      <Social name="WhatsApp" size={18} mono />{galeria.botonTrabajo}
     </a>
     <div class="work-nav">
       <button type="button" data-work="-1"><IconArrowLeft size={15} />Anterior</button>

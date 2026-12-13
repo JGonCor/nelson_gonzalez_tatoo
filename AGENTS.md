@@ -29,7 +29,8 @@ Node 22.12+ (Vercel usa 24), pnpm 10. `pnpm dev`, `pnpm check`, `pnpm lint`, `pn
 
 ## Interfaz
 
-Español Colombia. Tipografía condensada, fotografía dominante, negro y rojo; evita apariencia SaaS. Teclado y foco visible, `prefers-reduced-motion`, temas claro/oscuro. Comprueba 360, 390, 768, 1024, 1440 y 1920 px.
+Español Colombia. Tipografía condensada, fotografía dominante, negro y rojo; evita apariencia SaaS.
+Iconos de interfaz: solo [Tabler Icons](https://tabler.io/icons) (`@tabler/icons-astro`), sin glifos Unicode sueltos (✳, ↗, ←). Logos de marca: solo de [svgl](https://svgl.app), en `src/components/Social.astro` (a color por defecto; `mono` sobre fondos de color). Teclado y foco visible, `prefers-reduced-motion`, temas claro/oscuro. Comprueba 360, 390, 768, 1024, 1440 y 1920 px.
 
 ## Documentación
 

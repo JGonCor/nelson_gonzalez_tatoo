@@ -16,7 +16,7 @@ const { proceso } = await getSite();
         <li data-reveal>
           <span class="step-number">
             {String(i + 1).padStart(2, '0')}
-            <b>↗</b>
+            <IconArrowUpRight size={20} class="step-arrow" aria-hidden="true" />
           </span>
           <h3>{p.titulo}</h3>
           <p>{p.texto}</p>
@@ -44,8 +44,8 @@ const { proceso } = await getSite();
     transition: background-size 0.6s var(--ease-ink), -webkit-text-stroke-color 0.3s;
   }
   li:hover .step-number { background-size: 100% 100%; -webkit-text-stroke-color: var(--color-primary); }
-  .step-number b { font: 18px var(--font-body); color: var(--color-primary); -webkit-text-stroke: 0; transition: transform 0.5s var(--ease-out); }
-  li:hover .step-number b { transform: translate(4px, -4px); }
+  .step-number :global(.step-arrow) { color: var(--color-primary); transition: transform 0.5s var(--ease-out); }
+  li:hover .step-number :global(.step-arrow) { transform: translate(4px, -4px); }
   h3 { margin: 32px 0 14px; font-size: 28px; }
   p { max-width: 270px; font-size: 14px; }
   @media (max-width: 600px) {

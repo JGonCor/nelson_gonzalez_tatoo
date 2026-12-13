@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import IconArrowLeft from '@tabler/icons-astro/dist/esm/icons/arrow-left.mjs';
 import Footer from '../components/Footer.astro';
 import { getSite } from '../lib/content';
 const { legal, ajustes } = await getSite();
@@ -12,7 +13,7 @@ const blocks = [
 
 <Base title={`Privacidad y datos · ${ajustes.marca.nombre}`} noindex={!legal.revisado}>
   <main id="main" class="container legal">
-    <a href="/" class="text-link">← Volver al sitio</a>
+    <a href="/" class="text-link back"><IconArrowLeft size={16} aria-hidden="true" />Volver al sitio</a>
     <span class="eyebrow">INFORMACIÓN DEL SITIO</span>
     <h1>PRIVACIDAD<br />Y TUS DATOS.</h1>
     {!legal.revisado && <p class="draft">Estos textos están pendientes de revisión por el responsable.</p>}
@@ -31,6 +32,8 @@ const blocks = [
 <style>
   .legal { max-width: 850px; padding-block: 50px 100px; }
   .legal > .eyebrow { margin-top: 60px; }
+  .back { gap: 10px; }
+  .back:hover :global(svg) { transform: translateX(-4px); }
   h1 { font-size: clamp(4rem, 10vw, 8rem); }
   .draft { margin-top: 30px; padding: 16px; border: 1px solid var(--color-border); font-size: 13px; }
   section { margin-top: 56px; scroll-margin-top: 40px; }

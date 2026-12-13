@@ -1,4 +1,5 @@
 ---
+import IconAsterisk from '@tabler/icons-astro/dist/esm/icons/asterisk.mjs';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
@@ -61,7 +62,7 @@ const ticker = site.inicio.cinta && words.length > 1 ? Array.from({ length: Math
                     {ticker.map((w) => (
                       <span>
                         {w}
-                        <b>✳</b>
+                        <IconAsterisk class="tick-mark" stroke={1.75} aria-hidden="true" />
                       </span>
                     ))}
                   </div>
@@ -98,7 +99,7 @@ const ticker = site.inicio.cinta && words.length > 1 ? Array.from({ length: Math
     font-family: var(--font-accent); font-style: italic; font-size: clamp(26px, 2.8vw, 40px); letter-spacing: 0; text-transform: none;
     color: var(--color-text); -webkit-text-stroke: 0;
   }
-  .ink-group b { margin-inline: clamp(18px, 2.4vw, 36px); font-size: 0.8em; font-weight: 400; color: var(--color-primary); -webkit-text-stroke: 0; }
+  .ink-group :global(.tick-mark) { flex-shrink: 0; width: 0.75em; height: 0.75em; margin-inline: clamp(18px, 2.4vw, 36px); color: var(--color-primary); }
   @keyframes ink-scroll { to { transform: translateX(-50%); } }
   @media (prefers-reduced-motion: reduce) { .ink-track { animation: none; } }
 </style>

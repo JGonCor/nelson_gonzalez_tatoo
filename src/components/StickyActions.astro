@@ -1,6 +1,6 @@
 ---
-import IconBrandWhatsapp from '@tabler/icons-astro/dist/esm/icons/brand-whatsapp.mjs';
 import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import Social from './Social.astro';
 import { getSite } from '../lib/content';
 import { whatsappLink } from '../lib/whatsapp';
 const site = await getSite();
@@ -10,11 +10,11 @@ const link = whatsapp.botonFlotante ? whatsappLink(whatsapp.numero, whatsapp.men
 
 <!-- Accesos fijos a la conversión. Se esconden sobre el formulario y el pie para no tapar controles. -->
 <div class="sticky-actions" id="sticky-actions">
-  <a href="#cotizar" class="mobile-quote">{site.cotizar.nombreSeccion} <span aria-hidden="true">↗</span></a>
+  <a href="#cotizar" class="mobile-quote">{site.cotizar.nombreSeccion} <IconArrowUpRight size={22} aria-hidden="true" /></a>
   {
     link && (
       <a href={link} class="wa-float" target="_blank" rel="noopener noreferrer" aria-label={`${whatsapp.textoBoton} por WhatsApp`}>
-        <IconBrandWhatsapp size={28} />
+        <Social name="WhatsApp" size={26} mono />
         <span class="wa-label">{whatsapp.textoBoton}</span>
         <IconArrowUpRight size={16} class="wa-arrow" />
       </a>
@@ -68,7 +68,7 @@ const link = whatsapp.botonFlotante ? whatsappLink(whatsapp.numero, whatsapp.men
       flex: 1; display: flex; justify-content: space-between; align-items: center; padding: 18px 20px;
       font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
     }
-    .mobile-quote > span { font-size: 22px; line-height: 1; color: var(--color-primary); }
+    .mobile-quote > :global(svg) { color: var(--color-primary); }
     .wa-float, :global(.motion-ok) .wa-float { position: static; border-radius: 0; box-shadow: none; padding: 0 20px; gap: 0; animation: none; }
     .wa-float :global(.wa-arrow), .wa-label { display: none; }
   }
