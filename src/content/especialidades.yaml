@@ -1,0 +1,16 @@
+nombreSeccion: Especialidades
+etiqueta: LENGUAJES DE LA TINTA
+intro: Cada idea tiene su propio lenguaje. Conversemos sobre el tuyo.
+items:
+  - nombre: Diseño personal
+    descripcion: Ejemplo editable. Define junto a Nelson el estilo de tu idea.
+    imagen: /src/assets/images/especialidades/flash-01.svg
+    boton: Hablemos de tu idea
+  - nombre: Exploración gráfica
+    descripcion: Ejemplo editable. Las especialidades reales están pendientes de confirmación.
+    imagen: /src/assets/images/especialidades/flash-02.svg
+    boton: Cotizar este estilo
+  - nombre: Tu propia idea
+    descripcion: Una referencia es el inicio de una conversación.
+    imagen: /src/assets/images/especialidades/flash-03.svg
+    boton: Comienza aquí

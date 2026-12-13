@@ -1,0 +1,16 @@
+---
+// Divide un texto multilínea (saltos de línea del panel) en líneas animables.
+// Sin JavaScript ni movimiento reducido, se ve como texto normal.
+interface Props {
+  text: string;
+}
+const lines = Astro.props.text.split(/\r?\n/).filter((l) => l.trim());
+---
+
+{
+  lines.map((l, i) => (
+    <span class="line">
+      <span style={`--i:${i}`}>{l}</span>
+    </span>
+  ))
+}

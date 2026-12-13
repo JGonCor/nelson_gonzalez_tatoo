@@ -1,0 +1,74 @@
+---
+import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import Img from './Img.astro';
+import { getSite } from '../lib/content';
+const { especialidades, ajustes, cotizar } = await getSite();
+const demo = ajustes.marca.modoDemostracion;
+---
+
+<div class="container">
+  {especialidades.etiqueta && <span class="eyebrow">{especialidades.etiqueta}</span>}
+  <div class="section-heading" data-reveal>
+    <h2>{especialidades.nombreSeccion}</h2>
+    {especialidades.intro && <p>{especialidades.intro}</p>}
+  </div>
+  {demo && <p class="demo-note">Selección provisional · especialidades por confirmar con Nelson</p>}
+  <div class="specialties">
+    {
+      especialidades.items.map((s, i) => (
+        <article class="specialty" data-reveal>
+          <div class="specialty-top">
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            <IconArrowUpRight size={22} />
+          </div>
+          <Img
+            src={s.imagen}
+            alt={demo ? `Ilustración conceptual: ${s.nombre}` : s.nombre}
+            widths={[400, 600]}
+            sizes="(max-width: 600px) 45vw, 30vw"
+          />
+          <div class="specialty-copy">
+            <h3>{s.nombre}</h3>
+            {s.descripcion && <p>{s.descripcion}</p>}
+            <a href="#cotizar" class="text-link" data-style={s.nombre}>
+              {s.boton || cotizar.nombreSeccion}
+              <IconArrowUpRight size={15} />
+            </a>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .specialties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .specialty { position: relative; overflow: hidden; padding-top: 18px; border-top: 1px solid var(--color-border); }
+  /* Trazo rojo que recorre el borde superior al pasar el cursor. */
+  .specialty::before {
+    content: ''; position: absolute; top: -1px; left: 0; width: 100%; height: 2px;
+    background: var(--color-primary); transform: scaleX(0); transform-origin: left; transition: transform 0.7s var(--ease-ink);
+  }
+  .specialty:hover::before, .specialty:focus-within::before { transform: scaleX(1); }
+  .specialty-top { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .specialty-top > span { color: var(--color-muted); transition: color 0.3s; }
+  .specialty-top :global(svg) { transition: transform 0.5s var(--ease-out), color 0.3s; }
+  .specialty:hover .specialty-top > span { color: var(--color-primary); }
+  .specialty:hover .specialty-top :global(svg) { transform: rotate(45deg); color: var(--color-primary); }
+  .specialty :global(img) { width: 100%; aspect-ratio: 1.2; object-fit: cover; filter: grayscale(1); transition: filter 0.6s, transform 1s var(--ease-out); }
+  .specialty:hover :global(img) { filter: grayscale(0); transform: scale(1.05) rotate(-1deg); }
+  .specialty-copy { padding-top: 24px; }
+  h3 { margin-bottom: 12px; transition: transform 0.5s var(--ease-out); }
+  .specialty:hover h3 { transform: translateX(6px); }
+  .specialty p { max-width: 320px; font-size: 14px; }
+  @media (max-width: 850px) { .specialties { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) {
+    .specialties { grid-template-columns: 1fr; gap: 36px; }
+    .specialty { display: grid; grid-template-columns: 1fr 1.3fr; gap: 16px; }
+    .specialty-top { grid-column: 1 / -1; margin-bottom: 0; }
+    .specialty :global(img) { aspect-ratio: 0.8; }
+    .specialty-copy { padding: 0; }
+    h3 { font-size: 2.1rem; }
+    .specialty p { font-size: 12px; }
+  }
+</style>

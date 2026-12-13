@@ -1,0 +1,62 @@
+---
+import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import IconPlus from '@tabler/icons-astro/dist/esm/icons/plus.mjs';
+import { getSite } from '../lib/content';
+import { faqMessage, whatsappLink } from '../lib/whatsapp';
+const { preguntas, ajustes } = await getSite();
+const link = whatsappLink(ajustes.whatsapp.numero, faqMessage(ajustes.marca.artista));
+---
+
+<div class="container faq-grid">
+  <div data-reveal>
+    {preguntas.etiqueta && <span class="eyebrow">{preguntas.etiqueta}</span>}
+    <h2>{preguntas.nombreSeccion}</h2>
+    {preguntas.intro && <p>{preguntas.intro}</p>}
+    {
+      link && preguntas.enlace && (
+        <a href={link} class="text-link" target="_blank" rel="noopener noreferrer">
+          {preguntas.enlace}
+          <IconArrowUpRight size={18} />
+        </a>
+      )
+    }
+  </div>
+  <div class="faq-list">
+    {
+      preguntas.items.map((f, i) => (
+        <details>
+          <summary>
+            <span>{String(i + 1).padStart(2, '0')}</span>
+            {f.pregunta}
+            <IconPlus size={18} />
+          </summary>
+          <p class="preline">{f.respuesta}</p>
+        </details>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 12%; }
+  h2 { max-width: 430px; margin-bottom: 20px; }
+  .faq-grid > div > p { margin-bottom: 8px; font-size: 14px; }
+  .faq-list { border-top: 1px solid var(--color-border); }
+  details { border-bottom: 1px solid var(--color-border); }
+  summary { display: flex; align-items: center; gap: 20px; padding: 24px 0; font-size: 16px; cursor: pointer; list-style: none; transition: color 0.2s, padding 0.4s var(--ease-out); }
+  summary:hover, details[open] summary { padding-left: 8px; }
+  details[open] summary { color: var(--color-text); }
+  details[open] summary > span { color: var(--color-primary); }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { color: var(--color-primary); }
+  summary > span { font-size: 11px; color: var(--color-muted); }
+  summary > span { font-variant-numeric: tabular-nums; transition: color 0.3s; }
+  summary :global(svg) { margin-left: auto; flex-shrink: 0; color: var(--color-muted); transition: transform 0.45s var(--ease-out), color 0.3s; }
+  details[open] summary :global(svg) { transform: rotate(135deg); color: var(--color-primary); }
+  details p { padding: 0 32px 24px 40px; font-size: 15px; line-height: 1.85; }
+  @media (max-width: 850px) { .faq-grid { grid-template-columns: 1fr; gap: 40px; } }
+  @media (max-width: 600px) {
+    summary { gap: 14px; padding: 20px 0; font-size: 14px; }
+    details p { padding-inline: 0; font-size: 13px; }
+  }
+</style>

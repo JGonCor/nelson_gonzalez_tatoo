@@ -1,0 +1,57 @@
+---
+import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import { getSite } from '../lib/content';
+const { proceso } = await getSite();
+---
+
+<div class="container">
+  {proceso.etiqueta && <span class="eyebrow">{proceso.etiqueta}</span>}
+  <div class="section-heading" data-reveal>
+    <h2>{proceso.nombreSeccion}</h2>
+    {proceso.enlace && <a href="#cotizar" class="text-link">{proceso.enlace}<IconArrowUpRight size={18} /></a>}
+  </div>
+  <ol class="process">
+    {
+      proceso.pasos.map((p, i) => (
+        <li data-reveal>
+          <span class="step-number">
+            {String(i + 1).padStart(2, '0')}
+            <b>↗</b>
+          </span>
+          <h3>{p.titulo}</h3>
+          <p>{p.texto}</p>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .process { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 30px; }
+  li { position: relative; padding-top: 26px; border-top: 1px solid var(--color-border); }
+  /* Al aparecer, un trazo rojo recorre el borde como una línea de tinta. */
+  li::before {
+    content: ''; position: absolute; top: -1px; left: 0; width: 100%; height: 2px;
+    background: var(--color-primary); transform: scaleX(0); transform-origin: left;
+    transition: transform 1.1s var(--ease-ink); transition-delay: calc(var(--reveal-order, 0) * 120ms + 250ms);
+  }
+  li:global(.reveal)::before { transform: scaleX(1); }
+  .step-number {
+    display: flex; justify-content: space-between; line-height: 1; font-variant-numeric: tabular-nums;
+    font-family: var(--font-display); font-size: 76px; color: transparent; -webkit-text-stroke: 1px var(--color-muted);
+    background: linear-gradient(var(--color-primary), var(--color-primary)) no-repeat left bottom / 100% 0%;
+    -webkit-background-clip: text; background-clip: text;
+    transition: background-size 0.6s var(--ease-ink), -webkit-text-stroke-color 0.3s;
+  }
+  li:hover .step-number { background-size: 100% 100%; -webkit-text-stroke-color: var(--color-primary); }
+  .step-number b { font: 18px var(--font-body); color: var(--color-primary); -webkit-text-stroke: 0; transition: transform 0.5s var(--ease-out); }
+  li:hover .step-number b { transform: translate(4px, -4px); }
+  h3 { margin: 32px 0 14px; font-size: 28px; }
+  p { max-width: 270px; font-size: 14px; }
+  @media (max-width: 600px) {
+    .process { grid-template-columns: repeat(2, 1fr); gap: 26px 16px; }
+    .step-number { font-size: 54px; }
+    h3 { margin-top: 22px; font-size: 22px; }
+    p { font-size: 12px; }
+  }
+</style>

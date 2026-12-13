@@ -1,0 +1,75 @@
+---
+import IconBrandWhatsapp from '@tabler/icons-astro/dist/esm/icons/brand-whatsapp.mjs';
+import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import { getSite } from '../lib/content';
+import { whatsappLink } from '../lib/whatsapp';
+const site = await getSite();
+const { whatsapp } = site.ajustes;
+const link = whatsapp.botonFlotante ? whatsappLink(whatsapp.numero, whatsapp.mensaje) : null;
+---
+
+<!-- Accesos fijos a la conversión. Se esconden sobre el formulario y el pie para no tapar controles. -->
+<div class="sticky-actions" id="sticky-actions">
+  <a href="#cotizar" class="mobile-quote">{site.cotizar.nombreSeccion} <span aria-hidden="true">↗</span></a>
+  {
+    link && (
+      <a href={link} class="wa-float" target="_blank" rel="noopener noreferrer" aria-label={`${whatsapp.textoBoton} por WhatsApp`}>
+        <IconBrandWhatsapp size={28} />
+        <span class="wa-label">{whatsapp.textoBoton}</span>
+        <IconArrowUpRight size={16} class="wa-arrow" />
+      </a>
+    )
+  }
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('#sticky-actions');
+  const covering = new Set<Element>();
+  const targets = document.querySelectorAll('#cotizar, footer');
+  if (bar && targets.length) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) covering.add(e.target);
+          else covering.delete(e.target);
+        }
+        const hide = covering.size > 0;
+        bar.classList.toggle('is-hidden', hide);
+        bar.toggleAttribute('inert', hide);
+      },
+      { rootMargin: '0px 0px -60px 0px' },
+    );
+    targets.forEach((el) => observer.observe(el));
+  }
+</script>
+
+<style>
+  .sticky-actions { transition: opacity 0.25s, transform 0.25s, visibility 0.25s; }
+  .sticky-actions.is-hidden { opacity: 0; visibility: hidden; transform: translateY(16px); }
+  .mobile-quote { display: none; }
+  .wa-float {
+    position: fixed; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 45;
+    display: flex; align-items: center; gap: 10px; padding: 12px 18px 12px 14px;
+    background: var(--whatsapp); color: #062b14; border-radius: 999px; box-shadow: 0 10px 30px #0006;
+    font-size: 13px; font-weight: 600; transition: transform 0.2s;
+  }
+  .wa-float:hover { transform: translateY(-3px); }
+  /* Tres ondas suaves al cargar para señalar el botón, nunca en bucle infinito. */
+  :global(.motion-ok) .wa-float { animation: wa-ping 2.4s 2.5s 3; }
+  @keyframes wa-ping { 0% { box-shadow: 0 10px 30px #0006, 0 0 0 0 #25d36699; } 80%, 100% { box-shadow: 0 10px 30px #0006, 0 0 0 16px #25d36600; } }
+  @media (max-width: 600px) {
+    .sticky-actions {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      display: flex; align-items: stretch;
+      background: var(--color-background); border-top: 1px solid var(--color-border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .mobile-quote {
+      flex: 1; display: flex; justify-content: space-between; align-items: center; padding: 18px 20px;
+      font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+    }
+    .mobile-quote > span { font-size: 22px; line-height: 1; color: var(--color-primary); }
+    .wa-float, :global(.motion-ok) .wa-float { position: static; border-radius: 0; box-shadow: none; padding: 0 20px; gap: 0; animation: none; }
+    .wa-float :global(.wa-arrow), .wa-label { display: none; }
+  }
+</style>

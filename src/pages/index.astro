@@ -1,0 +1,104 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Presentation from '../components/Presentation.astro';
+import Artist from '../components/Artist.astro';
+import Specialties from '../components/Specialties.astro';
+import Gallery from '../components/Gallery.astro';
+import Process from '../components/Process.astro';
+import Quote from '../components/Quote.astro';
+import Faq from '../components/Faq.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+import StickyActions from '../components/StickyActions.astro';
+import { getSite, type SectionId } from '../lib/content';
+
+const site = await getSite();
+
+// Secciones vacías no se muestran aunque estén en el orden.
+const hasContent: Partial<Record<SectionId, boolean>> = {
+  especialidades: site.especialidades.items.length > 0,
+  proceso: site.proceso.pasos.length > 0,
+  preguntas: site.preguntas.items.length > 0,
+  contacto: site.contacto.sedes.length > 0 || site.social.length > 0,
+};
+const sections = site.order.filter((id) => hasContent[id] !== false);
+
+// Fondos alternos para separar visualmente; la presentación usa el color principal.
+let alternate = 0;
+const background = (id: SectionId) => {
+  if (id === 'inicio') return 'default';
+  if (id === 'presentacion') return 'contrast';
+  return alternate++ % 2 ? 'surface' : 'default';
+};
+const words = [...site.especialidades.items.map((s) => s.nombre), site.ajustes.marca.artista];
+const ticker = site.inicio.cinta && words.length > 1 ? Array.from({ length: Math.ceil(10 / words.length) }, () => words).flat() : [];
+---
+
+<Base>
+  <Header />
+  <main id="main">
+    {
+      sections.map((id) => (
+        <>
+          <section id={id} class:list={['section', { 'hero-section': id === 'inicio' }]} data-bg={background(id)} aria-label={site.titles[id] ?? site.ajustes.marca.nombre}>
+            {id === 'inicio' && <Hero />}
+            {id === 'presentacion' && <Presentation />}
+            {id === 'artista' && <Artist />}
+            {id === 'especialidades' && <Specialties />}
+            {id === 'galeria' && <Gallery />}
+            {id === 'proceso' && <Process />}
+            {id === 'cotizar' && <Quote />}
+            {id === 'preguntas' && <Faq />}
+            {id === 'contacto' && <Contact />}
+          </section>
+          {id === 'inicio' && ticker.length > 0 && (
+            <div class="ink-ticker" aria-hidden="true">
+              <div class="ink-track">
+                {[0, 1].map(() => (
+                  <div class="ink-group">
+                    {ticker.map((w) => (
+                      <span>
+                        {w}
+                        <b>✳</b>
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      ))
+    }
+  </main>
+  <Footer />
+  <StickyActions />
+</Base>
+
+<style>
+  .hero-section { position: relative; display: flex; align-items: center; min-height: 100svh; padding: 0; background: #080808; overflow: hidden; }
+  .hero-section::after {
+    content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .ink-ticker { overflow: hidden; padding-block: 18px; border-block: 1px solid var(--color-border); background: var(--color-background); }
+  .ink-track { display: flex; width: max-content; animation: ink-scroll 48s linear infinite; }
+  .ink-ticker:hover .ink-track { animation-play-state: paused; }
+  .ink-group { display: flex; flex-shrink: 0; }
+  .ink-group span {
+    display: flex; align-items: center; white-space: nowrap; line-height: 1;
+    font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 34px); letter-spacing: 0.03em; text-transform: uppercase;
+    color: transparent; -webkit-text-stroke: 1px var(--color-muted);
+  }
+  .ink-group span:nth-child(3n + 1) { color: var(--color-text); -webkit-text-stroke: 0; }
+  /* Una de cada tres palabras en serif itálica: mezcla de flash tradicional y rótulo a mano. */
+  .ink-group span:nth-child(3n + 2) {
+    font-family: var(--font-accent); font-style: italic; font-size: clamp(26px, 2.8vw, 40px); letter-spacing: 0; text-transform: none;
+    color: var(--color-text); -webkit-text-stroke: 0;
+  }
+  .ink-group b { margin-inline: clamp(18px, 2.4vw, 36px); font-size: 0.8em; font-weight: 400; color: var(--color-primary); -webkit-text-stroke: 0; }
+  @keyframes ink-scroll { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .ink-track { animation: none; } }
+</style>

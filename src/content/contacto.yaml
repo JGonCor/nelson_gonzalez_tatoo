@@ -1,0 +1,17 @@
+nombreSeccion: Contacto
+etiqueta: ENCUÉNTRAME
+intro: Una conversación es el primer trazo. Cuéntame qué tienes en mente.
+titular: |-
+  UNA IDEA.
+  UNA CONVERSACIÓN.
+sedes:
+  - nombre: Chiquinquirá · Calle 23
+    ciudad: Chiquinquirá, Boyacá
+    direccion: 'Calle 23 # 7 - 72'
+    notas: Consulta disponibilidad directamente con Nelson.
+    mapa: null
+  - nombre: Chiquinquirá · Calle 18
+    ciudad: Chiquinquirá, Boyacá
+    direccion: 'Calle 18 # 9 - 86, segundo piso'
+    notas: Consulta disponibilidad directamente con Nelson.
+    mapa: null

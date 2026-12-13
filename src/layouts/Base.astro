@@ -1,0 +1,111 @@
+---
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import { getSite, resolveImage } from '../lib/content';
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+const site = await getSite();
+const { ajustes } = site;
+const { title = ajustes.seo.titulo, description = ajustes.seo.descripcion, noindex = false } = Astro.props;
+
+// Texto legible sobre el color principal (blanco o negro según contraste WCAG).
+const luminance = (hex: string) => {
+  const [r, g, b] = hex.slice(1).match(/../g)!.map((n) => {
+    const v = parseInt(n, 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const primary = /^#[0-9a-f]{6}$/i.test(ajustes.marca.colorPrincipal) ? ajustes.marca.colorPrincipal : '#FF0000';
+const primaryInk = 1.05 / (luminance(primary) + 0.05) >= 4.5 ? '#ffffff' : '#080808';
+const css = `:root{--color-primary:${primary};--primary-ink:${primaryInk}}`;
+
+const siteUrl = ajustes.seo.urlSitio || Astro.site?.href;
+const canonical = siteUrl ? new URL(Astro.url.pathname, siteUrl).href : undefined;
+const ogMeta = resolveImage(ajustes.seo.imagen);
+const og = ogMeta ? await getImage({ src: ogMeta, width: 1200, format: 'jpg' }) : undefined;
+const ogUrl = og && siteUrl ? new URL(og.src, siteUrl).href : og?.src;
+const indexable = ajustes.seo.indexable && !noindex;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TattooParlor',
+  name: ajustes.marca.nombre,
+  description: ajustes.seo.descripcion,
+  telephone: `+${ajustes.whatsapp.numero}`,
+  sameAs: site.social.map((s) => s.url),
+  ...(siteUrl ? { url: siteUrl } : {}),
+  ...(ogUrl ? { image: ogUrl } : {}),
+  address: site.contacto.sedes.map((l) => ({
+    '@type': 'PostalAddress',
+    streetAddress: l.direccion,
+    addressLocality: l.ciudad,
+    addressCountry: 'CO',
+  })),
+};
+---
+
+<!doctype html>
+<html lang="es-CO" data-theme={ajustes.marca.temaPorDefecto === 'light' ? 'light' : 'dark'} data-default-theme={ajustes.marca.temaPorDefecto}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={indexable ? 'index,follow' : 'noindex,nofollow'} />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:site_name" content={ajustes.marca.nombre} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {ogUrl && <meta property="og:image" content={ogUrl} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#080808" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style is:inline set:html={css}></style>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        let mode = root.dataset.defaultTheme || 'dark';
+        try { mode = localStorage.getItem('ng-theme') || mode; } catch { /* almacenamiento opcional */ }
+        root.dataset.theme = mode === 'system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : mode;
+        // Animaciones solo si la persona no pidió reducir movimiento; sin JS el sitio se ve completo y quieto.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion-ok');
+      })();
+    </script>
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a href="#main" class="skip">Saltar al contenido</a>
+    <slot />
+    <script>
+      // Apariciones al hacer scroll. El estado oculto inicial lo pone el CSS solo con .motion-ok (ver <head>).
+      const root = document.documentElement;
+      if (root.classList.contains('motion-ok')) {
+        if (!('IntersectionObserver' in window)) root.classList.remove('motion-ok');
+        else {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                if (!entry.isIntersecting) continue;
+                entry.target.classList.add('reveal');
+                observer.unobserve(entry.target);
+              }
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -6% 0px' },
+          );
+          document.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
+            const siblings = el.parentElement ? [...el.parentElement.children] : [];
+            el.style.setProperty('--reveal-order', String(siblings.indexOf(el) % 4));
+            observer.observe(el);
+          });
+        }
+      }
+    </script>
+  </body>
+</html>

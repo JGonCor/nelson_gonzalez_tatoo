@@ -1,0 +1,14 @@
+---
+import IconBrandInstagram from '@tabler/icons-astro/dist/esm/icons/brand-instagram.mjs';
+import IconBrandFacebook from '@tabler/icons-astro/dist/esm/icons/brand-facebook.mjs';
+import IconBrandTiktok from '@tabler/icons-astro/dist/esm/icons/brand-tiktok.mjs';
+import IconBrandWhatsapp from '@tabler/icons-astro/dist/esm/icons/brand-whatsapp.mjs';
+interface Props {
+  name: 'Instagram' | 'Facebook' | 'TikTok' | 'WhatsApp';
+  size?: number;
+}
+const { name, size = 20 } = Astro.props;
+const Icon = { Instagram: IconBrandInstagram, Facebook: IconBrandFacebook, TikTok: IconBrandTiktok, WhatsApp: IconBrandWhatsapp }[name];
+---
+
+<Icon size={size} aria-hidden="true" />

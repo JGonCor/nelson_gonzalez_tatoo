@@ -1,0 +1,86 @@
+---
+import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import Img from './Img.astro';
+import Lines from './Lines.astro';
+import { getSite } from '../lib/content';
+const site = await getSite();
+const { artista, ajustes, cotizar } = site;
+const { marca } = ajustes;
+const instagram = ajustes.redes.instagram;
+---
+
+<div class="container artist-grid">
+  <div class="artist-image">
+    <div class="crop">
+      <div class="mask" data-reveal="mask">
+        <Img
+          src={artista.imagen}
+          alt={marca.modoDemostracion ? 'Fotografía de ambientación provisional; retrato de Nelson pendiente' : `Retrato de ${marca.artista}`}
+          widths={[480, 800, 1000]}
+          sizes="(max-width: 600px) 85vw, 45vw"
+        />
+      </div>
+    </div>
+    <span class="image-label">{artista.nombreSeccion} <span>01 / NG</span></span>
+    {marca.modoDemostracion && <span class="demo-note">Imagen de ambientación · sustituir por retrato autorizado</span>}
+  </div>
+  <div class="artist-copy" data-reveal>
+    <span class="eyebrow">{marca.artista}</span>
+    <h2><Lines text={artista.titulo} /></h2>
+    <p class="lead">{artista.biografia}</p>
+    {artista.filosofia && <p>{artista.filosofia}</p>}
+    {
+      artista.detalles && (
+        <details>
+          <summary>{artista.tituloDetalles}</summary>
+          <p class="preline">{artista.detalles}</p>
+        </details>
+      )
+    }
+    <div class="artist-links">
+      <a href="#cotizar" class="btn">{cotizar.nombreSeccion}<IconArrowUpRight /></a>
+      {
+        instagram && artista.botonInstagram && (
+          <a href={instagram} class="text-link" target="_blank" rel="noopener noreferrer">
+            {artista.botonInstagram}
+            <IconArrowUpRight size={17} />
+          </a>
+        )
+      }
+    </div>
+    <div class="signature">{marca.artista}{marca.rol && <span>{marca.rol}</span>}</div>
+  </div>
+</div>
+
+<style>
+  .artist-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 11%; align-items: center; }
+  .artist-image { position: relative; }
+  .mask { overflow: hidden; }
+  .mask :global(img) { width: 100%; aspect-ratio: 0.83; object-fit: cover; filter: grayscale(1) contrast(1.05); transition: filter 0.8s; }
+  .artist-image:hover .mask :global(img) { filter: grayscale(0.2); }
+  .image-label { display: flex; justify-content: space-between; padding: 22px 0 18px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
+  .image-label > span { color: var(--color-muted); }
+  h2 { margin-bottom: 30px; }
+  .artist-copy p { max-width: 470px; margin-bottom: 16px; font-size: 15px; }
+  .artist-copy .lead { margin-bottom: 22px; font-size: clamp(1.4rem, 2vw, 1.85rem); }
+  details { margin: 22px 0; font-size: 14px; color: var(--color-muted); max-width: 470px; }
+  summary { padding: 12px 0; cursor: pointer; border-bottom: 1px solid var(--color-border); transition: color 0.2s; }
+  summary:hover { color: var(--color-text); }
+  details p { padding-top: 12px; }
+  .artist-links { display: flex; flex-wrap: wrap; align-items: center; gap: 22px; margin-top: 30px; }
+  .signature {
+    margin-top: 44px; transform: rotate(-4deg); transform-origin: left;
+    font-family: var(--font-accent); font-style: italic; font-size: clamp(2.4rem, 3.4vw, 3.2rem); line-height: 1; color: var(--color-text);
+  }
+  .signature > span {
+    display: block; margin-top: 10px; transform: rotate(4deg); transform-origin: left;
+    font-family: var(--font-body); font-style: normal; font-size: 10px; letter-spacing: 0.35em; text-transform: uppercase; color: var(--color-muted);
+  }
+  @media (max-width: 800px) { .artist-grid { gap: 6%; } }
+  @media (max-width: 600px) {
+    .artist-grid { grid-template-columns: 1fr; gap: 48px; }
+    .artist-image { max-width: 85%; margin-left: 8px; }
+    h2 { font-size: 4.2rem; }
+    .artist-copy p { max-width: none; font-size: 14px; }
+  }
+</style>

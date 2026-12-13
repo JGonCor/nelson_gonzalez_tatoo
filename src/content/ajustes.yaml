@@ -1,0 +1,39 @@
+marca:
+  nombre: Nelson Gonzalez Tattoo
+  artista: Nelson Gonzalez
+  rol: TATTOO ARTIST
+  ciudad: Chiquinquirá
+  logo: null
+  colorPrincipal: '#FF0000'
+  temaPorDefecto: dark
+  modoDemostracion: true
+whatsapp:
+  numero: '573209898737'
+  mensaje: Hola Nelson, vi tu página y quiero información para un tatuaje.
+  textoBoton: Escríbeme
+  botonFlotante: true
+redes:
+  instagram: https://www.instagram.com/nelson.gonzalez.tattoo/
+  facebook: https://www.facebook.com/profile.php?id=61586487320803
+  tiktok: null
+secciones:
+  - inicio
+  - presentacion
+  - artista
+  - especialidades
+  - galeria
+  - proceso
+  - cotizar
+  - preguntas
+  - contacto
+pie:
+  frase: Arte que te acompaña.
+  llamado: |-
+    TU SIGUIENTE
+    HISTORIA EMPIEZA AQUÍ.
+seo:
+  titulo: Nelson Gonzalez Tattoo · Chiquinquirá
+  descripcion: Conoce a Nelson Gonzalez y conversa sobre tu próximo tatuaje en Chiquinquirá, Boyacá. Cotiza tu idea directamente por WhatsApp.
+  imagen: /src/assets/images/seo/compartir.webp
+  urlSitio: null
+  indexable: false

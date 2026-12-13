@@ -1,0 +1,25 @@
+nombreSeccion: Cotiza tu tatuaje
+etiqueta: TU PRÓXIMA HISTORIA
+titulo: |-
+  HAGAMOS
+  TU IDEA REAL.
+intro: Cada historia empieza con una conversación. Cuéntame la tuya en menos de un minuto.
+nota: SIN REGISTRO. DIRECTO CON EL ARTISTA.
+boton: Enviar por WhatsApp
+aviso: Se abrirá WhatsApp con tu mensaje listo. Puedes adjuntar fotos de referencia en la misma conversación.
+tamanos:
+  - Pequeño (hasta 5 cm)
+  - Mediano (5 a 15 cm)
+  - Grande (más de 15 cm)
+  - No estoy seguro
+zonas:
+  - Brazo
+  - Antebrazo
+  - Hombro
+  - Espalda
+  - Pecho
+  - Pierna
+  - Pantorrilla
+  - Mano
+  - Otra
+saludo: Hola Nelson, quiero cotizar un tatuaje.

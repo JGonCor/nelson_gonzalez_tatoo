@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { getSite } from '../lib/content';
+import { whatsappLink } from '../lib/whatsapp';
+const { ajustes } = await getSite();
+const wa = whatsappLink(ajustes.whatsapp.numero, ajustes.whatsapp.mensaje);
+---
+
+<Base title={`Página no encontrada · ${ajustes.marca.nombre}`} noindex>
+  <main id="main" class="container missing">
+    <span class="eyebrow">ERROR 404</span>
+    <h1>ESTA PÁGINA<br />NO EXISTE.</h1>
+    <p>Puede que el enlace haya cambiado. Vuelve al inicio o escríbenos directamente.</p>
+    <div class="actions">
+      <a href="/" class="btn">Ir al inicio</a>
+      {wa && <a href={wa} class="btn btn-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>}
+    </div>
+  </main>
+</Base>
+
+<style>
+  .missing { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 80px; }
+  h1 { font-size: clamp(4rem, 10vw, 9rem); margin-bottom: 24px; }
+  p { max-width: 440px; margin-bottom: 30px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 14px; }
+</style>

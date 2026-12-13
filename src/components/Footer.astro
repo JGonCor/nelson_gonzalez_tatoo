@@ -1,0 +1,81 @@
+---
+import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import IconArrowUp from '@tabler/icons-astro/dist/esm/icons/arrow-up.mjs';
+import Social from './Social.astro';
+import Lines from './Lines.astro';
+import { getSite } from '../lib/content';
+interface Props {
+  home?: boolean;
+}
+const { home = true } = Astro.props;
+const site = await getSite();
+const { marca, pie } = site.ajustes;
+const base = home ? '' : '/';
+---
+
+<footer>
+  <div class="container">
+    <div class="footer-main">
+      <div>
+        <a class="footer-brand" href={`${base}#main`}>{marca.nombre}</a>
+        {pie.frase && <p class="serif">{pie.frase}</p>}
+        {
+          site.social.length > 0 && (
+            <div class="footer-social">
+              {site.social.map((s) => (
+                <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name}>
+                  <Social name={s.name} />
+                </a>
+              ))}
+            </div>
+          )
+        }
+      </div>
+      {
+        pie.llamado && (
+          <a href={`${base}#cotizar`} class="footer-cta" data-reveal>
+            <span><Lines text={pie.llamado} /></span>
+            <IconArrowUpRight />
+          </a>
+        )
+      }
+    </div>
+    <div class="footer-bottom">
+      <span>© {new Date().getFullYear()} {marca.nombre}</span>
+      <nav aria-label="Información legal">
+        <a href="/legal#privacidad">Privacidad</a>
+        <a href="/legal#datos">Tratamiento de datos</a>
+        <a href="/legal#cookies">Cookies</a>
+      </nav>
+      <a href="#main" class="back-top" aria-label="Volver arriba"><IconArrowUp size={16} /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { padding: 70px 0 25px; border-top: 1px solid var(--color-border); background: var(--color-background); }
+  .footer-main { display: flex; justify-content: space-between; gap: 30px; padding-bottom: 64px; }
+  .footer-brand { font-family: var(--font-display); font-size: 32px; text-transform: uppercase; }
+  .footer-main p { margin-top: 6px; font-size: 1.35rem; }
+  .footer-social { display: flex; gap: 8px; margin-top: 18px; }
+  .footer-social a { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-border); border-radius: 50%; transition: border-color 0.2s; }
+  .footer-social a:hover { border-color: var(--color-primary); }
+  .footer-cta { display: flex; align-items: center; gap: 46px; font-family: var(--font-display); font-size: clamp(38px, 4.4vw, 64px); line-height: 0.95; text-transform: uppercase; transition: color 0.3s; }
+  .footer-cta:hover { color: var(--color-primary); }
+  .footer-cta :global(svg) { width: 1.1em; height: 1.1em; flex-shrink: 0; color: var(--color-primary); transition: transform 0.5s var(--ease-out); }
+  .footer-cta:hover :global(svg) { transform: translate(6px, -6px) rotate(8deg); }
+  .footer-bottom {
+    display: flex; justify-content: space-between; align-items: center; gap: 24px;
+    padding-top: 24px; border-top: 1px solid var(--color-border); font-size: 12px; color: var(--color-muted);
+  }
+  .footer-bottom nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+  .back-top { padding: 10px; border: 1px solid var(--color-border); }
+  @media (max-width: 600px) {
+    footer { padding: 45px 0 110px; }
+    .footer-main { display: block; padding-bottom: 40px; }
+    .footer-cta { justify-content: space-between; margin-top: 34px; font-size: 32px; }
+    .footer-bottom { flex-wrap: wrap; gap: 18px; }
+    .footer-bottom > span { width: 100%; }
+    .back-top { margin-left: auto; }
+  }
+</style>

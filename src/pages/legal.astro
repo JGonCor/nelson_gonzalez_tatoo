@@ -1,0 +1,39 @@
+---
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { getSite } from '../lib/content';
+const { legal, ajustes } = await getSite();
+const blocks = [
+  ['privacidad', 'Política de privacidad', legal.privacidad],
+  ['datos', 'Tratamiento de datos personales', legal.datos],
+  ['cookies', 'Cookies y almacenamiento local', legal.cookies],
+].filter(([, , body]) => body.trim());
+---
+
+<Base title={`Privacidad y datos · ${ajustes.marca.nombre}`} noindex={!legal.revisado}>
+  <main id="main" class="container legal">
+    <a href="/" class="text-link">← Volver al sitio</a>
+    <span class="eyebrow">INFORMACIÓN DEL SITIO</span>
+    <h1>PRIVACIDAD<br />Y TUS DATOS.</h1>
+    {!legal.revisado && <p class="draft">Estos textos están pendientes de revisión por el responsable.</p>}
+    {
+      blocks.map(([id, title, body]) => (
+        <section id={id}>
+          <h2>{title}</h2>
+          <p class="preline">{body}</p>
+        </section>
+      ))
+    }
+  </main>
+  <Footer home={false} />
+</Base>
+
+<style>
+  .legal { max-width: 850px; padding-block: 50px 100px; }
+  .legal > .eyebrow { margin-top: 60px; }
+  h1 { font-size: clamp(4rem, 10vw, 8rem); }
+  .draft { margin-top: 30px; padding: 16px; border: 1px solid var(--color-border); font-size: 13px; }
+  section { margin-top: 56px; scroll-margin-top: 40px; }
+  h2 { margin-bottom: 16px; font-size: 35px; }
+  section p { font-size: 15px; line-height: 1.9; }
+</style>

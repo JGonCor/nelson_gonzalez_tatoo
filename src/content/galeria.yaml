@@ -1,0 +1,49 @@
+nombreSeccion: Galería
+etiqueta: TRAZOS QUE CUENTAN HISTORIAS
+intro: Un vistazo al universo de la tinta.
+textoFinal: Cada historia merece su propio trazo.
+botonFinal: Hablemos del tuyo
+botonTrabajo: Quiero algo así
+trabajos:
+  - titulo: Memoria botánica
+    categoria: Botánico
+    descripcion: Ilustración conceptual de demostración. No es un tatuaje realizado por Nelson. Sustituir por fotografías autorizadas.
+    destacado: true
+    imagenes:
+      - imagen: /src/assets/images/galeria/flash-01.svg
+        alt: Ilustración conceptual de tatuaje 1; material de demostración
+  - titulo: Entre líneas
+    categoria: Gráfico
+    descripcion: Ilustración conceptual de demostración. No es un tatuaje realizado por Nelson. Sustituir por fotografías autorizadas.
+    destacado: true
+    imagenes:
+      - imagen: /src/assets/images/galeria/flash-02.svg
+        alt: Ilustración conceptual de tatuaje 2; material de demostración
+  - titulo: Alas de tinta
+    categoria: Botánico
+    descripcion: Ilustración conceptual de demostración. No es un tatuaje realizado por Nelson. Sustituir por fotografías autorizadas.
+    destacado: true
+    imagenes:
+      - imagen: /src/assets/images/galeria/flash-03.svg
+        alt: Ilustración conceptual de tatuaje 3; material de demostración
+  - titulo: Ecos del tiempo
+    categoria: Gráfico
+    descripcion: Ilustración conceptual de demostración. No es un tatuaje realizado por Nelson. Sustituir por fotografías autorizadas.
+    destacado: false
+    imagenes:
+      - imagen: /src/assets/images/galeria/flash-04.svg
+        alt: Ilustración conceptual de tatuaje 4; material de demostración
+  - titulo: Naturaleza interior
+    categoria: Botánico
+    descripcion: Ilustración conceptual de demostración. No es un tatuaje realizado por Nelson. Sustituir por fotografías autorizadas.
+    destacado: false
+    imagenes:
+      - imagen: /src/assets/images/galeria/flash-05.svg
+        alt: Ilustración conceptual de tatuaje 5; material de demostración
+  - titulo: Símbolos que quedan
+    categoria: Gráfico
+    descripcion: Ilustración conceptual de demostración. No es un tatuaje realizado por Nelson. Sustituir por fotografías autorizadas.
+    destacado: false
+    imagenes:
+      - imagen: /src/assets/images/galeria/flash-06.svg
+        alt: Ilustración conceptual de tatuaje 6; material de demostración
