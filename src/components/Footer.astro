@@ -69,7 +69,8 @@ const base = home ? '' : '/';
     padding-top: 24px; border-top: 1px solid var(--color-border); font-size: 12px; color: var(--color-muted);
   }
   .footer-bottom nav { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-  .back-top { padding: 10px; border: 1px solid var(--color-border); }
+  .back-top { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-border); transition: border-color 0.2s; }
+  .back-top:hover { border-color: var(--color-primary); }
   @media (max-width: 600px) {
     footer { padding: 45px 0 110px; }
     .footer-main { display: block; padding-bottom: 40px; }

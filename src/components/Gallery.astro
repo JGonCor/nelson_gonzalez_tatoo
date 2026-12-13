@@ -290,6 +290,9 @@ const cover = (w: (typeof works)[number]) => w.imagenes[0];
     .grid-caption { display: block; font-size: 11px; }
     .grid-caption > span { display: block; }
     .photo-overlay { padding: 14px; }
+    /* En miniaturas pequeñas el título ya va debajo: sobre la foto solo queda la flecha. */
+    .gallery-grid .photo-overlay { justify-content: flex-end; padding: 10px; }
+    .gallery-grid .photo-overlay > span { display: none; }
     .gallery-end { display: block; margin-top: 30px; padding-top: 24px; }
     .gallery-end .btn { margin-top: 18px; width: 100%; }
     .lightbox { padding: 16px; }

@@ -136,4 +136,14 @@ const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUp
     .hero-explore { justify-content: center; }
     .hero-caption { bottom: 22px; }
   }
+  /* Móvil en horizontal (pantallas bajas): la portada debe caber en la altura visible. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .hero-content { padding-top: 92px; padding-bottom: 36px; }
+    .hero-eyebrow { margin-bottom: 14px; }
+    h1 { font-size: clamp(3rem, 19vh, 6rem); margin-bottom: 16px; }
+    .hero-bottom { display: flex; align-items: end; gap: 24px; }
+    .hero-bottom p { font-size: 1.1rem; }
+    .hero-buttons { flex-direction: row; margin-top: 0; }
+    .hero-caption, .hero-stamp { display: none; }
+  }
 </style>

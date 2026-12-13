@@ -33,7 +33,7 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
       {
         styles.length > 0 && (
           <label class="field full">
-            Estilo <small>Opcional</small>
+            <span class="field-label">Estilo <small>Opcional</small></span>
             <select name="estilo">
               <option value="">Aún no lo sé</option>
               {styles.map((s) => (
@@ -60,7 +60,7 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
       </fieldset>
 
       <label class="field">
-        Zona del cuerpo <small>Opcional</small>
+        <span class="field-label">Zona del cuerpo <small>Opcional</small></span>
         <select name="zona">
           <option value="">Selecciona</option>
           {cotizar.zonas.map((z) => <option>{z}</option>)}
@@ -70,7 +70,7 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
       {
         sedes.length > 1 ? (
           <label class="field">
-            Sede <small>Opcional</small>
+            <span class="field-label">Sede <small>Opcional</small></span>
             <select name="sede">
               <option value="">Lo conversamos</option>
               {sedes.map((s) => (
