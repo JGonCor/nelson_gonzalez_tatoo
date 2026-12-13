@@ -1,5 +1,7 @@
 ---
 import IconAsterisk from '@tabler/icons-astro/dist/esm/icons/asterisk.mjs';
+import IconPlayerPause from '@tabler/icons-astro/dist/esm/icons/player-pause.mjs';
+import IconPlayerPlay from '@tabler/icons-astro/dist/esm/icons/player-play.mjs';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
@@ -55,8 +57,8 @@ const ticker = site.inicio.cinta && words.length > 1 ? Array.from({ length: Math
             {id === 'contacto' && <Contact />}
           </section>
           {id === 'inicio' && ticker.length > 0 && (
-            <div class="ink-ticker" aria-hidden="true">
-              <div class="ink-track">
+            <div class="ink-ticker">
+              <div class="ink-track" aria-hidden="true">
                 {[0, 1].map(() => (
                   <div class="ink-group">
                     {ticker.map((w) => (
@@ -68,6 +70,11 @@ const ticker = site.inicio.cinta && words.length > 1 ? Array.from({ length: Math
                   </div>
                 ))}
               </div>
+              {/* WCAG 2.2.2: todo lo que se mueve solo más de 5 s debe poder detenerse. */}
+              <button class="ink-toggle" type="button" aria-pressed="false" aria-label="Pausar la cinta animada" title="Pausar / reanudar">
+                <IconPlayerPause size={16} stroke={2} class="ink-pause" />
+                <IconPlayerPlay size={16} stroke={2} class="ink-play" />
+              </button>
             </div>
           )}
         </>
@@ -84,9 +91,11 @@ const ticker = site.inicio.cinta && words.length > 1 ? Array.from({ length: Math
     content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.16; mix-blend-mode: overlay;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-  .ink-ticker { overflow: hidden; padding-block: 18px; border-block: 1px solid var(--color-border); background: var(--color-background); }
-  .ink-track { display: flex; width: max-content; animation: ink-scroll 48s linear infinite; }
-  .ink-ticker:hover .ink-track { animation-play-state: paused; }
+  .ink-ticker { position: relative; overflow: hidden; padding-block: 18px; border-block: 1px solid var(--color-border); background: var(--color-background); }
+  /* Cinta en loop continuo: dos grupos idénticos y desplazamiento de -50 %, así el corte no se nota. */
+  .ink-track { display: flex; width: max-content; will-change: transform; animation: ink-scroll 48s linear infinite; }
+  .ink-ticker:hover .ink-track,
+  .ink-ticker.paused .ink-track { animation-play-state: paused; }
   .ink-group { display: flex; flex-shrink: 0; }
   .ink-group span {
     display: flex; align-items: center; white-space: nowrap; line-height: 1;
@@ -101,5 +110,29 @@ const ticker = site.inicio.cinta && words.length > 1 ? Array.from({ length: Math
   }
   .ink-group :global(.tick-mark) { flex-shrink: 0; width: 0.75em; height: 0.75em; margin-inline: clamp(18px, 2.4vw, 36px); color: var(--color-primary); }
   @keyframes ink-scroll { to { transform: translateX(-50%); } }
-  @media (prefers-reduced-motion: reduce) { .ink-track { animation: none; } }
+  /* Con «reducir movimiento» la cinta sigue, pero más lenta (anula la regla global que congela animaciones). */
+  @media (prefers-reduced-motion: reduce) {
+    .ink-ticker .ink-track { animation-duration: 80s !important; animation-iteration-count: infinite !important; }
+  }
+  .ink-toggle {
+    position: absolute; top: 0; right: 0; bottom: 0; z-index: 1;
+    display: grid; place-items: center; width: 56px;
+    color: var(--color-text); background: linear-gradient(90deg, transparent, var(--color-background) 40%);
+    opacity: 0.55; transition: opacity 0.2s;
+  }
+  .ink-toggle:hover, .ink-toggle:focus-visible { opacity: 1; }
+  .ink-toggle:focus-visible { outline-offset: -6px; }
+  .ink-toggle :global(.ink-play), .ink-toggle[aria-pressed='true'] :global(.ink-pause) { display: none; }
+  .ink-toggle[aria-pressed='true'] :global(.ink-play) { display: block; }
 </style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.ink-toggle').forEach((button) => {
+    button.addEventListener('click', () => {
+      const paused = button.getAttribute('aria-pressed') !== 'true';
+      button.setAttribute('aria-pressed', String(paused));
+      button.setAttribute('aria-label', paused ? 'Reanudar la cinta animada' : 'Pausar la cinta animada');
+      button.closest('.ink-ticker')?.classList.toggle('paused', paused);
+    });
+  });
+</script>
