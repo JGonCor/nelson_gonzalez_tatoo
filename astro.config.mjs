@@ -10,4 +10,9 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [react(), keystatic()],
   devToolbar: { enabled: false },
+  // En `pnpm dev` el panel quedaba en blanco («react-dom/client does not provide an export named
+  // createRoot»): Vite servía React sin preprocesar. Forzarlo aquí solo afecta al modo desarrollo.
+  vite: {
+    optimizeDeps: { include: ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client'] },
+  },
 });
