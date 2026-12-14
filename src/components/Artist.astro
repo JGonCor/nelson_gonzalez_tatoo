@@ -55,7 +55,7 @@ const instagram = ajustes.redes.instagram;
 <style>
   .artist-grid { display: grid; grid-template-columns: 1fr 1.05fr; gap: 11%; align-items: center; }
   .artist-image { position: relative; }
-  .mask { overflow: hidden; }
+  .mask { overflow: hidden; border-radius: var(--radius-lg); }
   .mask :global(img) { width: 100%; aspect-ratio: 0.83; object-fit: cover; filter: grayscale(1) contrast(1.05); transition: filter 0.8s; }
   .artist-image:hover .mask :global(img) { filter: grayscale(0.2); }
   .image-label { display: flex; justify-content: space-between; padding: 22px 0 18px; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }

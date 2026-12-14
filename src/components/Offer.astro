@@ -1,0 +1,191 @@
+---
+import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import IconAsterisk from '@tabler/icons-astro/dist/esm/icons/asterisk.mjs';
+import IconFlame from '@tabler/icons-astro/dist/esm/icons/flame.mjs';
+import IconShieldCheck from '@tabler/icons-astro/dist/esm/icons/shield-check.mjs';
+import IconCalendarEvent from '@tabler/icons-astro/dist/esm/icons/calendar-event.mjs';
+import Social from './Social.astro';
+import Lines from './Lines.astro';
+import { getSite } from '../lib/content';
+import { remaining } from '../lib/schedule';
+const site = await getSite();
+const { oferta } = site;
+const { deadline, link } = oferta;
+// Valores del build: sin JavaScript se ve la fecha límite; con JavaScript el contador baja cada segundo.
+const left = deadline ? remaining(deadline) : null;
+const running = !!left && left.total > 0;
+const pad = (n: number) => String(n).padStart(2, '0');
+const units = left
+  ? [
+      { key: 'days', label: 'Días', value: left.days },
+      { key: 'hours', label: 'Horas', value: left.hours },
+      { key: 'minutes', label: 'Min', value: left.minutes },
+      { key: 'seconds', label: 'Seg', value: left.seconds },
+    ]
+  : [];
+const deadlineText = deadline
+  ? new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeStyle: 'short', timeZone: 'America/Bogota' }).format(deadline)
+  : '';
+// Barra de cupos: un dato real cargado en el panel, nunca un número de relleno.
+const fill = oferta.cupos ? Math.min(92, Math.max(18, 100 - oferta.cupos * 8)) : 0;
+---
+
+<div class="container">
+  <div class="offer-card" data-reveal>
+    <span class="offer-texture" aria-hidden="true"></span>
+    <IconAsterisk class="offer-mark" stroke={1} aria-hidden="true" />
+    <div class="offer-copy">
+      <span class="offer-tag"><IconFlame size={16} stroke={2} aria-hidden="true" /> {oferta.etiqueta}</span>
+      <h2><Lines text={oferta.titulo} /></h2>
+      {oferta.texto && <p>{oferta.texto}</p>}
+      {
+        oferta.cupos && (
+          <div class="slots">
+            <span class="slots-bar" aria-hidden="true">
+              <span style={`--fill:${fill}%`} />
+            </span>
+            <span>
+              Quedan <strong>{oferta.cupos} {oferta.cupos === 1 ? 'cupo' : 'cupos'}</strong>
+            </span>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="offer-side" data-deadline={running ? deadline : undefined}>
+      <div class="countdown" aria-hidden="true" hidden={!running}>
+        {
+          units.map((u) => (
+            <div>
+              <strong data-unit={u.key}>{pad(u.value)}</strong>
+              <span>{u.label}</span>
+            </div>
+          ))
+        }
+      </div>
+      {
+        deadline && (
+          <p class="deadline" hidden={!running}>
+            <IconCalendarEvent size={16} stroke={2} aria-hidden="true" /> Hasta el <time datetime={new Date(deadline).toISOString()}>{deadlineText}</time>
+          </p>
+        )
+      }
+      <p class="expired" hidden={running}>{oferta.textoVencido}</p>
+      <a
+        href={link.href}
+        class="btn offer-btn"
+        {...(link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        {link.whatsapp && <Social name="WhatsApp" size={20} mono />}
+        {oferta.boton}
+        <IconArrowUpRight />
+      </a>
+      {oferta.nota && <small class="offer-note"><IconShieldCheck size={16} stroke={2} aria-hidden="true" /> {oferta.nota}</small>}
+    </div>
+  </div>
+</div>
+
+<script>
+  import { remaining } from '../lib/schedule';
+  document.querySelectorAll<HTMLElement>('[data-deadline]').forEach((side) => {
+    const end = Number(side.dataset.deadline);
+    const cells = side.querySelectorAll<HTMLElement>('[data-unit]');
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let timer = 0;
+    const tick = () => {
+      const left = remaining(end);
+      if (left.total === 0) {
+        // Al llegar a cero el contador desaparece y queda el texto «vencido»: nunca un contador en 00 eterno.
+        side.querySelector<HTMLElement>('.countdown')?.toggleAttribute('hidden', true);
+        side.querySelector<HTMLElement>('.deadline')?.toggleAttribute('hidden', true);
+        side.querySelector<HTMLElement>('.expired')?.toggleAttribute('hidden', false);
+        clearInterval(timer);
+        return;
+      }
+      cells.forEach((cell) => {
+        const value = pad(left[cell.dataset.unit as 'days' | 'hours' | 'minutes' | 'seconds']);
+        if (cell.textContent === value) return;
+        cell.textContent = value;
+        cell.classList.remove('flip');
+        void cell.offsetWidth; // reinicia la animación del dígito
+        cell.classList.add('flip');
+      });
+    };
+    tick();
+    timer = window.setInterval(tick, 1000);
+  });
+</script>
+
+<style>
+  .offer-card {
+    position: relative; isolation: isolate; overflow: hidden;
+    display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: center;
+    padding: clamp(32px, 5.5vw, 80px);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(ellipse at 100% 0%, color-mix(in srgb, #fff 9%, transparent), transparent 55%),
+      linear-gradient(135deg, var(--primary-strong), var(--primary-deep));
+    color: var(--card-ink);
+    box-shadow: 0 40px 90px -40px color-mix(in srgb, var(--color-primary) 70%, transparent);
+  }
+  .offer-texture {
+    position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: var(--grain), repeating-linear-gradient(-45deg, color-mix(in srgb, currentColor 5%, transparent) 0 2px, transparent 2px 16px);
+    opacity: 0.35; mix-blend-mode: overlay;
+  }
+  .offer-card :global(.offer-mark) {
+    position: absolute; z-index: -1; right: -8%; bottom: -30%; width: 46%; height: auto; aspect-ratio: 1;
+    opacity: 0.12; pointer-events: none;
+  }
+  :global(.motion-ok) .offer-card :global(.offer-mark) { animation: spin 60s linear infinite; }
+  .offer-tag {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; margin-bottom: 26px;
+    border-radius: 999px; background: color-mix(in srgb, #000 22%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+  }
+  :global(.motion-ok) .offer-tag :global(svg) { animation: flicker 1.8s ease-in-out infinite; }
+  @keyframes flicker { 50% { transform: scale(1.25) rotate(-8deg); } }
+  .offer-card h2 { font-size: clamp(3rem, 6.4vw, 6.6rem); margin-bottom: 24px; }
+  .offer-copy p { max-width: 520px; color: inherit; opacity: 0.9; font-size: clamp(15px, 1.2vw, 17px); }
+  .slots { display: grid; gap: 10px; max-width: 380px; margin-top: 28px; font-size: 14px; }
+  .slots-bar { display: block; height: 8px; border-radius: 99px; background: color-mix(in srgb, #000 25%, transparent); overflow: hidden; }
+  .slots-bar span { display: block; width: var(--fill); height: 100%; border-radius: inherit; background: currentColor; }
+  :global(.motion-ok) .offer-card:global(.reveal) .slots-bar span { animation: fill 1.8s 0.4s var(--ease-out) both; }
+  @keyframes fill { from { width: 0; } }
+
+  .offer-side { display: grid; gap: 16px; }
+  .countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .countdown[hidden], .deadline[hidden], .expired[hidden] { display: none; }
+  .countdown div {
+    display: grid; justify-items: center; gap: 6px; padding: 18px 4px 14px;
+    border-radius: var(--radius); background: color-mix(in srgb, #000 28%, transparent);
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .countdown strong { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 4.4vw, 4rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
+  .countdown span { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.8; }
+  :global(.motion-ok) .countdown :global(.flip) { animation: tick 0.45s var(--ease-out); }
+  @keyframes tick { from { transform: translateY(-30%); opacity: 0.2; } }
+  .deadline, .expired { display: flex; align-items: center; gap: 8px; color: inherit; font-size: 13px; opacity: 0.9; }
+  .expired { font-family: var(--font-accent); font-style: italic; font-size: clamp(1.4rem, 2vw, 1.8rem); line-height: 1.2; opacity: 1; }
+  .offer-btn {
+    --btn-bg: var(--card-ink); --btn-fill: #0a0a0a; --btn-ink: var(--primary-strong); --btn-ink-hover: #ffffff;
+    justify-content: center; gap: 14px; min-height: 62px; font-size: 13px; box-shadow: 0 18px 40px -18px #000c;
+  }
+  .offer-btn :global(svg:first-child:not(:last-child)) { width: 20px; height: 20px; }
+  .offer-note { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; opacity: 0.85; text-align: center; }
+
+  @media (max-width: 960px) {
+    .offer-card { grid-template-columns: 1fr; }
+    .offer-card :global(.offer-mark) { width: 70%; bottom: auto; top: -20%; }
+  }
+  @media (max-width: 600px) {
+    .offer-card { padding: 30px 20px; }
+    .offer-card h2 { font-size: clamp(2.8rem, 13vw, 4rem); }
+    .countdown { gap: 6px; }
+    .countdown div { padding: 14px 2px 10px; }
+    .countdown strong { font-size: 2.3rem; }
+    .countdown span { font-size: 9px; letter-spacing: 0.1em; }
+  }
+</style>

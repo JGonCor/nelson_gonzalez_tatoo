@@ -1,0 +1,318 @@
+---
+import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.mjs';
+import IconX from '@tabler/icons-astro/dist/esm/icons/x.mjs';
+import IconPlayerPause from '@tabler/icons-astro/dist/esm/icons/player-pause.mjs';
+import IconPlayerPlay from '@tabler/icons-astro/dist/esm/icons/player-play.mjs';
+import IconSparkles from '@tabler/icons-astro/dist/esm/icons/sparkles.mjs';
+import Img from './Img.astro';
+import Social from './Social.astro';
+import { getSite } from '../lib/content';
+const site = await getSite();
+const { promociones, ajustes } = site;
+const cards = promociones.tarjetas;
+const show = promociones.activa && cards.length > 0;
+const rotate = cards.length > 1 ? (promociones.rotacion ?? 0) : 0;
+---
+
+{
+  show && (
+    <aside
+      id="promo"
+      class="promo"
+      hidden
+      data-position={promociones.posicion}
+      data-delay={promociones.retraso ?? 3}
+      data-rotate={rotate}
+      data-hours={promociones.reaparecer ?? 24}
+      aria-label={`${promociones.encabezado || 'Novedades'} de ${ajustes.marca.nombre}`}
+      style={`--rotate:${rotate}s`}
+    >
+      <div class="promo-top">
+        <span class="promo-kicker">
+          <IconSparkles size={14} stroke={2} aria-hidden="true" />
+          {promociones.encabezado || 'Novedades'}
+        </span>
+        <div class="promo-controls">
+          {cards.length > 1 && (
+            <span class="promo-count" aria-hidden="true">
+              <span data-current>1</span>/<span data-total>{cards.length}</span>
+            </span>
+          )}
+          {rotate > 0 && (
+            <button type="button" class="promo-pause" aria-pressed="false" aria-label="Pausar el cambio automático de anuncios">
+              <IconPlayerPause size={15} stroke={2} class="i-pause" />
+              <IconPlayerPlay size={15} stroke={2} class="i-play" />
+            </button>
+          )}
+          <button type="button" class="promo-close" aria-label="Cerrar la publicidad">
+            <IconX size={17} stroke={2} />
+          </button>
+        </div>
+      </div>
+
+      <div class="promo-slides" aria-live="off">
+        {cards.map((c, i) => (
+          <article
+            class="promo-slide"
+            data-start={c.start ?? undefined}
+            data-end={c.end ?? undefined}
+            hidden={i !== 0}
+            aria-roledescription="anuncio"
+          >
+            <div class="promo-copy">
+              {c.etiqueta && <span class="promo-tag">{c.etiqueta}</span>}
+              <p class="promo-title">{c.titulo}</p>
+              {c.descripcion && <p class="promo-text">{c.descripcion}</p>}
+              <a
+                href={c.link.href}
+                class="promo-btn"
+                {...(c.link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              >
+                {c.link.whatsapp && <Social name="WhatsApp" size={16} mono />}
+                {c.boton}
+                <IconArrowUpRight size={16} stroke={2} />
+              </a>
+            </div>
+            {c.imagen && <Img src={c.imagen} alt={c.alt || ''} widths={[200]} sizes="100px" class="promo-img" />}
+          </article>
+        ))}
+      </div>
+
+      {cards.length > 1 && (
+        <div class="promo-dots" role="group" aria-label="Elegir anuncio">
+          {cards.map((c, i) => (
+            <button type="button" data-go={i} aria-label={`Anuncio ${i + 1}: ${c.titulo}`} aria-current={i === 0 ? 'true' : undefined}>
+              <span />
+            </button>
+          ))}
+        </div>
+      )}
+      {rotate > 0 && <span class="promo-progress" aria-hidden="true" />}
+    </aside>
+  )
+}
+
+<script>
+  import { isActive } from '../lib/schedule';
+  const promo = document.querySelector<HTMLElement>('#promo');
+  const KEY = 'ng-promo-cerrada';
+
+  if (promo) {
+    const num = (v: string | undefined) => (v ? Number(v) : null);
+    const slides = [...promo.querySelectorAll<HTMLElement>('.promo-slide')];
+    const dots = [...promo.querySelectorAll<HTMLButtonElement>('[data-go]')];
+    // Los anuncios programados solo cuentan si ya empezaron y no han terminado (hora de Colombia).
+    const active = slides
+      .map((slide, i) => ({ slide, dot: dots[i], i }))
+      .filter(({ slide }) => isActive({ start: num(slide.dataset.start), end: num(slide.dataset.end) }));
+    dots.forEach((d, i) => (d.hidden = !active.some((a) => a.i === i)));
+
+    const hours = Number(promo.dataset.hours) || 24;
+    const closedRecently = () => {
+      try {
+        const at = Number(localStorage.getItem(KEY));
+        return at > 0 && Date.now() - at < hours * 36e5;
+      } catch {
+        return false; // almacenamiento opcional
+      }
+    };
+
+    if (active.length && !closedRecently()) {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const rotate = Number(promo.dataset.rotate) * 1000;
+      const current = promo.querySelector('[data-current]');
+      const total = promo.querySelector('[data-total]');
+      const live = promo.querySelector<HTMLElement>('.promo-slides')!;
+      const pause = promo.querySelector<HTMLButtonElement>('.promo-pause');
+      if (total) total.textContent = String(active.length);
+      if (active.length < 2) {
+        promo.querySelector('.promo-dots')?.remove();
+        promo.querySelector('.promo-count')?.remove();
+        pause?.remove();
+        promo.querySelector('.promo-progress')?.remove();
+      }
+
+      let index = 0;
+      let timer = 0;
+      let userPaused = false;
+      let hovering = false;
+      let ready = false;
+      let dismissed = false;
+      let overHero = false;
+      const covering = new Set<Element>();
+
+      const go = (next: number) => {
+        index = (next + active.length) % active.length;
+        active.forEach(({ slide, dot }, i) => {
+          slide.hidden = i !== index;
+          if (dot && i === index) dot.setAttribute('aria-current', 'true');
+          else dot?.removeAttribute('aria-current');
+        });
+        if (current) current.textContent = String(index + 1);
+        // Reinicia la barra de progreso del anuncio.
+        promo.classList.remove('ticking');
+        void promo.offsetWidth;
+        promo.classList.add('ticking');
+      };
+
+      const visible = () => ready && !dismissed && !overHero && covering.size === 0 && !document.querySelector('dialog[open]');
+      const autoplay = () => rotate > 0 && active.length > 1 && !userPaused && !hovering && !reduced.matches && !document.hidden && visible();
+
+      const sync = () => {
+        const show = visible();
+        promo.classList.toggle('is-visible', show);
+        promo.toggleAttribute('inert', !show);
+        const playing = autoplay();
+        promo.classList.toggle('paused', !playing);
+        // Mientras rota sola no se anuncia cada cambio; en pausa los lectores leen el anuncio elegido.
+        live.setAttribute('aria-live', playing ? 'off' : 'polite');
+        clearInterval(timer);
+        if (playing) timer = window.setInterval(() => go(index + 1), rotate);
+      };
+
+      go(0);
+      promo.hidden = false;
+
+      dots.forEach((dot) =>
+        dot.addEventListener('click', () => {
+          go(active.findIndex((a) => a.i === Number(dot.dataset.go)));
+          userPaused = true;
+          pause?.setAttribute('aria-pressed', 'true');
+          sync();
+        }),
+      );
+      pause?.addEventListener('click', () => {
+        userPaused = !userPaused;
+        pause.setAttribute('aria-pressed', String(userPaused));
+        pause.setAttribute('aria-label', userPaused ? 'Reanudar el cambio automático de anuncios' : 'Pausar el cambio automático de anuncios');
+        sync();
+      });
+      promo.querySelector('.promo-close')?.addEventListener('click', () => {
+        dismissed = true;
+        try {
+          localStorage.setItem(KEY, String(Date.now()));
+        } catch {
+          /* almacenamiento opcional */
+        }
+        sync();
+        setTimeout(() => promo.remove(), 500);
+      });
+      const hold = (value: boolean) => {
+        hovering = value;
+        sync();
+      };
+      promo.addEventListener('pointerenter', () => hold(true));
+      promo.addEventListener('pointerleave', () => hold(false));
+      promo.addEventListener('focusin', () => hold(true));
+      promo.addEventListener('focusout', (e) => {
+        if (!promo.contains(e.relatedTarget as Node)) hold(false);
+      });
+      document.addEventListener('visibilitychange', sync);
+      reduced.addEventListener('change', sync);
+
+      // No tapa los botones de la portada, el formulario ni el pie (mismo criterio que los botones fijos).
+      const heroCta = document.querySelector('.hero-bottom');
+      if (heroCta) {
+        overHero = true;
+        new IntersectionObserver(
+          ([e]) => {
+            overHero = e.isIntersecting;
+            sync();
+          },
+          { threshold: 0.3 },
+        ).observe(heroCta);
+      }
+      const blockers = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) {
+            if (e.isIntersecting) covering.add(e.target);
+            else covering.delete(e.target);
+          }
+          sync();
+        },
+        { rootMargin: '0px 0px -40px 0px' },
+      );
+      document.querySelectorAll('#cotizar, #oferta, footer').forEach((el) => blockers.observe(el));
+      new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['open'], subtree: true });
+
+      setTimeout(() => {
+        ready = true;
+        sync();
+      }, (Number(promo.dataset.delay) || 0) * 1000);
+    }
+  }
+</script>
+
+<style>
+  .promo {
+    position: fixed; z-index: 44; left: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    width: min(360px, calc(100vw - 48px)); overflow: hidden;
+    padding: 14px 16px 12px; border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent); backdrop-filter: blur(14px);
+    border: 1px solid var(--color-border); border-top: 3px solid var(--color-primary);
+    box-shadow: 0 24px 60px -18px #000a;
+    opacity: 0; visibility: hidden; transform: translateY(24px) scale(0.97);
+    transition: opacity 0.35s var(--ease-out), transform 0.5s var(--ease-out), visibility 0.35s;
+  }
+  .promo[hidden] { display: none; }
+  .promo.is-visible { opacity: 1; visibility: visible; transform: none; }
+  .promo[data-position='right'] { left: auto; right: 24px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .promo-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+  .promo-kicker { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-muted); }
+  .promo-kicker :global(svg) { color: var(--color-primary); }
+  .promo-controls { display: flex; align-items: center; gap: 2px; }
+  .promo-count { margin-right: 6px; font-size: 11px; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .promo-controls button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--radius); color: var(--color-muted); transition: background 0.2s, color 0.2s; }
+  .promo-controls button:hover { background: var(--color-elevated); color: var(--color-text); }
+  .promo-pause :global(.i-play), .promo-pause[aria-pressed='true'] :global(.i-pause) { display: none; }
+  .promo-pause[aria-pressed='true'] :global(.i-play) { display: block; }
+
+  .promo-slide { display: flex; gap: 14px; align-items: stretch; }
+  .promo-slide[hidden] { display: none; }
+  :global(.motion-ok) .promo-slide:not([hidden]) { animation: promo-in 0.5s var(--ease-out); }
+  @keyframes promo-in { from { opacity: 0; transform: translateX(14px); } }
+  .promo-copy { flex: 1; min-width: 0; }
+  .promo-tag {
+    display: inline-block; margin-bottom: 8px; padding: 3px 9px; border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary) 18%, transparent); color: var(--color-text);
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .promo-title { margin-bottom: 6px; font-family: var(--font-display); font-size: 29px; line-height: 0.95; text-transform: uppercase; color: var(--color-text); text-wrap: balance; }
+  .promo-text { margin-bottom: 14px; font-size: 13px; line-height: 1.5; }
+  .promo-btn {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 9px 14px;
+    border-radius: var(--radius); background: var(--color-primary); color: var(--primary-ink);
+    font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    transition: transform 0.25s var(--ease-out), filter 0.25s;
+  }
+  .promo-btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .promo-btn :global(svg:last-child) { transition: transform 0.3s var(--ease-out); }
+  .promo-btn:hover :global(svg:last-child) { transform: translate(2px, -2px); }
+  .promo-slide :global(.promo-img) { flex-shrink: 0; width: 92px; height: auto; min-height: 120px; object-fit: cover; border-radius: var(--radius); background: var(--color-elevated); }
+
+  .promo-dots { display: flex; gap: 2px; margin-top: 10px; margin-left: -6px; }
+  .promo-dots button { display: grid; place-items: center; min-width: 26px; height: 26px; }
+  .promo-dots button[hidden] { display: none; }
+  .promo-dots span { width: 7px; height: 7px; border-radius: 99px; background: var(--color-border); transition: width 0.35s var(--ease-out), background 0.3s; }
+  .promo-dots button:hover span { background: var(--color-muted); }
+  .promo-dots button[aria-current='true'] span { width: 22px; background: var(--color-primary); }
+  .promo-progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--color-primary); transform: scaleX(0); transform-origin: left; opacity: 0.7; }
+  .promo.ticking .promo-progress { animation: promo-progress var(--rotate) linear both; }
+  .promo.paused .promo-progress { animation-play-state: paused; }
+  @keyframes promo-progress { to { transform: scaleX(1); } }
+
+  /* Celular: ancho completo, encima de la barra fija de Cotizar / WhatsApp. */
+  @media (max-width: 600px) {
+    .promo, .promo[data-position='right'] {
+      left: 12px; right: 12px; width: auto; bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+      padding: 12px 14px 8px;
+    }
+    .promo-title { font-size: 24px; }
+    .promo-text { margin-bottom: 10px; font-size: 12px; }
+    .promo-slide :global(.promo-img) { width: 72px; min-height: 96px; }
+    .promo-dots { margin-top: 4px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .promo { display: none; }
+  }
+</style>

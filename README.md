@@ -5,6 +5,10 @@ Landing page para captar clientes por WhatsApp, con panel de edición visual (Ke
 - **Sin base de datos ni servicios de pago**: textos en `src/content/*.yaml`, imágenes en `src/assets/images/`.
 - **Sitio estático** (Astro): carga muy rápido y cabe de sobra en el plan gratuito de Vercel.
 - **Panel en `/keystatic`**: se pueden editar títulos, textos, imágenes, galería, preguntas, sedes, redes (Instagram, Facebook, TikTok), número de WhatsApp, colores, orden de secciones y SEO.
+- **Publicidad y urgencia (editables en el panel)**:
+  - *Publicidad → Publicidad flotante*: tarjeta en una esquina con los anuncios que quieras (título, texto, imagen, botón, destino y fechas de vigencia). Rota sola, se pausa al pasar el cursor, se puede cerrar y vuelve a aparecer tras las horas configuradas.
+  - *Inicio → Etiqueta de urgencia*: píldora sobre el título de la portada.
+  - *Oferta con contador*: tarjeta grande con cuenta regresiva (hora de Colombia). Al llegar a cero el contador se oculta y queda el «texto cuando termina». Se ordena u oculta desde *Ajustes generales → Orden y visibilidad*.
 - **Embudo a WhatsApp**: formulario de un paso que arma el mensaje, botón flotante, «Quiero algo así» en cada trabajo de la galería y enlaces de especialidades que preseleccionan el estilo.
 
 ## Estructura

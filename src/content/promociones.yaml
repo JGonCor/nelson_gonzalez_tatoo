@@ -1,0 +1,40 @@
+activa: true
+encabezado: NOVEDADES
+posicion: left
+retraso: 3
+rotacion: 7
+reaparecer: 24
+tarjetas:
+  - visible: true
+    etiqueta: Por tiempo limitado
+    titulo: Separa tu fecha antes del cierre de agenda
+    descripcion: Mira cuánto tiempo queda y aparta tu cita con anticipación.
+    imagen: null
+    alt: ''
+    boton: Ver la oferta
+    destino: oferta
+    mensaje: Hola Nelson, vi un anuncio en tu página y quiero más información.
+    inicio: null
+    fin: null
+  - visible: true
+    etiqueta: Agenda abierta
+    titulo: Cuéntame tu idea
+    descripcion: Escríbeme con tu idea, la zona y el tamaño. Te respondo personalmente.
+    imagen: null
+    alt: ''
+    boton: Escribir por WhatsApp
+    destino: whatsapp
+    mensaje: Hola Nelson, vi un anuncio en tu página y quiero cotizar un tatuaje.
+    inicio: null
+    fin: null
+  - visible: true
+    etiqueta: ''
+    titulo: Mira mis trabajos
+    descripcion: Explora la galería y encuentra el estilo que va contigo.
+    imagen: /src/assets/images/promociones/flash-galeria.svg
+    alt: Ilustración de ejemplo estilo flash
+    boton: Ver galería
+    destino: galeria
+    mensaje: ''
+    inicio: null
+    fin: null

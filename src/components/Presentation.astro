@@ -44,7 +44,7 @@ const { presentacion, ajustes } = await getSite();
   .editorial-art { transform: rotate(5deg); transition: transform 0.8s var(--ease-out); }
   .editorial-art:hover { transform: rotate(1deg) scale(1.02); }
   .editorial-art .crop::after { --c: var(--primary-ink); }
-  .mask { overflow: hidden; box-shadow: 12px 15px 0 #0003; }
+  .mask { overflow: hidden; border-radius: var(--radius-lg); box-shadow: 12px 15px 0 #0003; }
   .mask :global(img) { width: 100%; aspect-ratio: 0.82; object-fit: cover; filter: grayscale(1); }
   .editorial-art > span { display: block; margin-top: 22px; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; }
   @media (max-width: 800px) {

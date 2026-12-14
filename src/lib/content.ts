@@ -1,6 +1,10 @@
 import { createReader } from '@keystatic/core/reader';
 import type { ImageMetadata } from 'astro';
-import keystaticConfig, { sectionOptions } from '../../keystatic.config';
+import keystaticConfig, { sectionOptions, type destinationOptions } from '../../keystatic.config';
+import { colombiaDateTime, colombiaDay } from './schedule';
+import { whatsappLink } from './whatsapp';
+
+type Destination = (typeof destinationOptions)[number]['value'];
 
 /**
  * Lee el contenido editado en Keystatic (src/content/*.yaml) durante el build.
@@ -47,7 +51,7 @@ export const getSite = () => {
 
 async function load() {
   const s = reader.singletons;
-  const [ajustes, inicio, presentacion, artista, especialidades, galeria, proceso, cotizar, preguntas, contacto, legal] =
+  const [ajustes, inicio, presentacion, artista, especialidades, galeria, proceso, cotizar, preguntas, contacto, legal, oferta, promociones] =
     await Promise.all([
       required('Ajustes generales', s.ajustes.read()),
       required('Inicio', s.inicio.read()),
@@ -60,6 +64,8 @@ async function load() {
       required('Preguntas frecuentes', s.preguntas.read()),
       required('Contacto', s.contacto.read()),
       required('Textos legales', s.legal.read()),
+      required('Oferta con contador', s.oferta.read()),
+      required('Publicidad flotante', s.promociones.read()),
     ]);
 
   // Orden definido en el panel, sin duplicados; la cotización nunca desaparece.
@@ -74,7 +80,32 @@ async function load() {
     cotizar: cotizar.nombreSeccion,
     preguntas: preguntas.nombreSeccion,
     contacto: contacto.nombreSeccion,
+    oferta: oferta.etiqueta || 'Oferta',
   };
+
+  const visible = new Set<string>(order);
+  if (!galeria.trabajos.some((t) => t.imagenes.some((i) => resolveImage(i.imagen)))) visible.delete('galeria');
+  if (!oferta.titulo.trim()) visible.delete('oferta');
+
+  /**
+   * Destino de un botón editable. Si la sección elegida está oculta, lleva al formulario:
+   * todo CTA termina en #cotizar o en WhatsApp.
+   */
+  const link = (destino: Destination, mensaje?: string | null) => {
+    if (destino === 'whatsapp') {
+      const href = whatsappLink(ajustes.whatsapp.numero, mensaje?.trim() || ajustes.whatsapp.mensaje);
+      if (href) return { href, external: true, whatsapp: true };
+    }
+    const id = destino !== 'whatsapp' && visible.has(destino) ? destino : 'cotizar';
+    return { href: `#${id}`, external: false, whatsapp: false };
+  };
+
+  const now = Date.now();
+  const promos = promociones.tarjetas
+    .filter((t) => t.visible && t.titulo.trim())
+    .map((t) => ({ ...t, start: colombiaDay(t.inicio, 'start'), end: colombiaDay(t.fin, 'end'), link: link(t.destino, t.mensaje) }))
+    // Las vencidas se quitan en el build; las programadas se muestran o esconden en el navegador según la fecha.
+    .filter((t) => t.end === null || t.end >= now);
 
   return {
     ajustes,
@@ -93,6 +124,9 @@ async function load() {
     preguntas,
     contacto,
     legal,
+    oferta: { ...oferta, deadline: colombiaDateTime(oferta.fechaLimite), link: link(oferta.destino, oferta.mensaje) },
+    promociones: { ...promociones, tarjetas: promos },
+    urgencia: { ...inicio.urgencia, link: link(inicio.urgencia.enlace) },
     order,
     titles,
     social: [

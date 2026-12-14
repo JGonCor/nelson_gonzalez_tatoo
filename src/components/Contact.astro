@@ -60,8 +60,14 @@ const map = (l: (typeof contacto.sedes)[number]) =>
   .channels h3 { text-wrap: balance; }
   .channels > a :global(svg:first-child) { transition: color 0.3s; }
   .channels > a:hover :global(svg:first-child) { color: var(--color-primary); }
-  .locations article { display: flex; gap: 32px; padding: 26px 0 30px; border-top: 1px solid var(--color-border); transition: padding 0.4s var(--ease-out); }
-  .locations article:hover { padding-left: 10px; }
+  .locations { display: grid; gap: 14px; }
+  .locations article {
+    display: flex; gap: 32px; padding: 26px 28px 28px;
+    border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    background: color-mix(in srgb, var(--color-elevated) 45%, transparent);
+    transition: border-color 0.4s, translate 0.5s var(--ease-out);
+  }
+  .locations article:hover { border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border)); translate: 0 -3px; }
   .locations article:hover .location-number { color: var(--color-primary); }
   .location-number { font-size: 12px; color: var(--color-muted); }
   .city { display: block; margin-bottom: 14px; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--color-muted); }
@@ -71,6 +77,6 @@ const map = (l: (typeof contacto.sedes)[number]) =>
   @media (max-width: 600px) {
     .channels h3 { font-size: 38px; }
     .channels > a { max-width: none; }
-    .locations article { gap: 18px; }
+    .locations article { gap: 18px; padding: 20px 18px; }
   }
 </style>

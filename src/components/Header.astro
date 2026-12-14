@@ -11,7 +11,7 @@ import { getSite } from '../lib/content';
 const site = await getSite();
 const { marca } = site.ajustes;
 const nav = site.order
-  .filter((id) => !['inicio', 'presentacion', 'cotizar'].includes(id))
+  .filter((id) => !['inicio', 'presentacion', 'oferta', 'cotizar'].includes(id))
   .map((id) => ({ id, title: site.titles[id] ?? id }));
 const cta = site.cotizar.nombreSeccion;
 // Sin portada no hay foto oscura detrás del menú: se muestra sólido desde el inicio.

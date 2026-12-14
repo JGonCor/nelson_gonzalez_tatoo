@@ -33,6 +33,16 @@ const sectionName = (defaultValue: string) =>
     validation: { length: { min: 1, max: 60 } },
   });
 
+/** A dónde lleva un botón editable. Todo termina en el formulario o en WhatsApp (embudo de cotización). */
+export const destinationOptions = [
+  { label: 'Formulario de cotización', value: 'cotizar' },
+  { label: 'WhatsApp (con el mensaje de abajo)', value: 'whatsapp' },
+  { label: 'Oferta con contador', value: 'oferta' },
+  { label: 'Galería', value: 'galeria' },
+] as const;
+const destination = (label: string, defaultValue: (typeof destinationOptions)[number]['value'] = 'cotizar') =>
+  fields.select({ label, options: destinationOptions, defaultValue });
+
 export const sectionOptions = [
   { label: 'Inicio (portada)', value: 'inicio' },
   { label: 'Presentación', value: 'presentacion' },
@@ -40,6 +50,7 @@ export const sectionOptions = [
   { label: 'Especialidades', value: 'especialidades' },
   { label: 'Galería', value: 'galeria' },
   { label: 'El proceso', value: 'proceso' },
+  { label: 'Oferta con contador', value: 'oferta' },
   { label: 'Cotizar (formulario)', value: 'cotizar' },
   { label: 'Preguntas frecuentes', value: 'preguntas' },
   { label: 'Contacto y sedes', value: 'contacto' },
@@ -51,6 +62,7 @@ export default config({
     brand: { name: 'Nelson Gonzalez Tattoo' },
     navigation: {
       'Configuración': ['ajustes', 'legal'],
+      'Publicidad': ['promociones'],
       'Secciones de la página': [
         'inicio',
         'presentacion',
@@ -58,6 +70,7 @@ export default config({
         'especialidades',
         'galeria',
         'proceso',
+        'oferta',
         'cotizar',
         'preguntas',
         'contacto',
@@ -197,6 +210,19 @@ export default config({
           label: 'Mostrar cinta animada con las especialidades',
           defaultValue: true,
         }),
+        urgencia: fields.object(
+          {
+            mostrar: fields.checkbox({ label: 'Mostrar etiqueta de urgencia sobre la portada', defaultValue: true }),
+            texto: fields.text({
+              label: 'Texto de la etiqueta',
+              description: 'Corto y real. Ej.: «Cupos limitados en diciembre». No prometas lo que no puedes cumplir.',
+              defaultValue: 'Agenda abierta · cupos limitados',
+              validation: { length: { max: 60 } },
+            }),
+            enlace: destination('Al tocarla lleva a', 'oferta'),
+          },
+          { label: 'Etiqueta de urgencia' },
+        ),
       },
     }),
 
@@ -301,6 +327,98 @@ export default config({
         pasos: fields.array(
           fields.object({ titulo: required('Título', undefined, 60), texto: paragraph('Texto') }),
           { label: 'Pasos', itemLabel: (props) => props.fields.titulo.value || 'Paso', validation: { length: { min: 1, max: 6 } } },
+        ),
+      },
+    }),
+
+    oferta: singleton({
+      label: 'Oferta con contador',
+      path: 'src/content/oferta',
+      schema: {
+        etiqueta: line('Etiqueta superior', 'POR TIEMPO LIMITADO'),
+        titulo: fields.text({ label: 'Título', multiline: true, validation: { length: { min: 1, max: 90 } } }),
+        texto: paragraph('Texto'),
+        fechaLimite: fields.datetime({
+          label: 'Fecha y hora límite (hora de Colombia)',
+          description: 'El contador baja hasta este momento. Al llegar a cero se oculta solo y queda el texto de abajo.',
+        }),
+        textoVencido: line('Texto cuando el contador termina', 'Pregunta por las próximas fechas disponibles.'),
+        cupos: fields.integer({
+          label: 'Cupos disponibles (opcional)',
+          description: 'Solo si es un dato real. Déjalo vacío para ocultar la barra de cupos.',
+          validation: { min: 1, max: 50 },
+        }),
+        boton: required('Texto del botón', undefined, 40),
+        destino: destination('El botón lleva a'),
+        mensaje: fields.text({
+          label: 'Mensaje de WhatsApp (si el botón abre WhatsApp)',
+          multiline: true,
+          defaultValue: 'Hola Nelson, vi la oferta en tu página y quiero separar mi cita.',
+        }),
+        nota: line('Nota bajo el botón', 'Sin pagos para cotizar. Respondo personalmente.'),
+      },
+    }),
+
+    promociones: singleton({
+      label: 'Publicidad flotante',
+      path: 'src/content/promociones',
+      schema: {
+        activa: fields.checkbox({
+          label: 'Mostrar la publicidad flotante',
+          description: 'Tarjeta en una esquina que rota entre los anuncios. Se oculta sobre el formulario y el pie de página.',
+          defaultValue: true,
+        }),
+        encabezado: line('Texto superior de la tarjeta', 'NOVEDADES'),
+        posicion: fields.select({
+          label: 'Posición en computador',
+          description: 'En el celular siempre aparece abajo, encima de los botones fijos.',
+          options: [
+            { label: 'Abajo a la izquierda', value: 'left' },
+            { label: 'Abajo a la derecha', value: 'right' },
+          ],
+          defaultValue: 'left',
+        }),
+        retraso: fields.integer({
+          label: 'Segundos antes de aparecer',
+          description: 'Además espera a que la persona baje de la portada, para no tapar los botones principales.',
+          defaultValue: 3,
+          validation: { min: 0, max: 60 },
+        }),
+        rotacion: fields.integer({
+          label: 'Segundos entre anuncios',
+          description: '0 = no rotan solos (la persona cambia con los puntos).',
+          defaultValue: 7,
+          validation: { min: 0, max: 60 },
+        }),
+        reaparecer: fields.integer({
+          label: 'Volver a mostrar tras cerrarla (horas)',
+          defaultValue: 24,
+          validation: { min: 1, max: 720 },
+        }),
+        tarjetas: fields.array(
+          fields.object({
+            visible: fields.checkbox({ label: 'Publicado', defaultValue: true }),
+            etiqueta: line('Etiqueta (opcional)', '', 'Ej.: «Nuevo», «Solo este mes».'),
+            titulo: required('Título', undefined, 60),
+            descripcion: fields.text({ label: 'Descripción', multiline: true, validation: { length: { max: 160 } } }),
+            imagen: image('Imagen (opcional)', 'promociones', 'Vertical. Se muestra pequeña al lado del texto.'),
+            alt: line('Descripción de la imagen', '', 'Para lectores de pantalla. Ej.: «Boceto de rosa a lápiz».'),
+            boton: required('Texto del botón', undefined, 30),
+            destino: destination('El botón lleva a'),
+            mensaje: fields.text({
+              label: 'Mensaje de WhatsApp (si el botón abre WhatsApp)',
+              multiline: true,
+              defaultValue: 'Hola Nelson, vi un anuncio en tu página y quiero más información.',
+            }),
+            inicio: fields.date({ label: 'Mostrar desde (opcional)' }),
+            fin: fields.date({ label: 'Mostrar hasta (opcional)', description: 'Incluye ese día completo.' }),
+          }),
+          {
+            label: 'Anuncios',
+            description: 'Agrega los que quieras y arrástralos para ordenarlos. Solo se muestran los publicados y vigentes.',
+            itemLabel: (props) => `${props.fields.visible.value ? '' : '(oculto) '}${props.fields.titulo.value || 'Nuevo anuncio'}`,
+            validation: { length: { max: 12 } },
+          },
         ),
       },
     }),

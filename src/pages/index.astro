@@ -15,6 +15,8 @@ import Faq from '../components/Faq.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
 import StickyActions from '../components/StickyActions.astro';
+import Offer from '../components/Offer.astro';
+import PromoFloat from '../components/PromoFloat.astro';
 import { getSite, type SectionId } from '../lib/content';
 
 const site = await getSite();
@@ -25,6 +27,7 @@ const hasContent: Partial<Record<SectionId, boolean>> = {
   proceso: site.proceso.pasos.length > 0,
   preguntas: site.preguntas.items.length > 0,
   contacto: site.contacto.sedes.length > 0 || site.social.length > 0,
+  oferta: site.oferta.titulo.trim().length > 0,
 };
 const sections = site.order.filter((id) => hasContent[id] !== false);
 
@@ -52,6 +55,7 @@ const ticker = site.inicio.cinta && words.length > 1 ? Array.from({ length: Math
             {id === 'especialidades' && <Specialties />}
             {id === 'galeria' && <Gallery />}
             {id === 'proceso' && <Process />}
+            {id === 'oferta' && <Offer />}
             {id === 'cotizar' && <Quote />}
             {id === 'preguntas' && <Faq />}
             {id === 'contacto' && <Contact />}
@@ -83,6 +87,7 @@ const ticker = site.inicio.cinta && words.length > 1 ? Array.from({ length: Math
   </main>
   <Footer />
   <StickyActions />
+  <PromoFloat />
 </Base>
 
 <style>

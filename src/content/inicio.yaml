@@ -11,3 +11,7 @@ imagen: /src/assets/images/inicio/studio-tattoo.webp
 oscurecer: 50
 encuadre: right
 cinta: true
+urgencia:
+  mostrar: true
+  texto: Agenda abierta · cupos limitados
+  enlace: oferta

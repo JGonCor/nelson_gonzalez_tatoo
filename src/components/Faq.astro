@@ -41,10 +41,12 @@ const link = whatsappLink(ajustes.whatsapp.numero, faqMessage(ajustes.marca.arti
   .faq-grid { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 12%; }
   h2 { max-width: 430px; margin-bottom: 20px; }
   .faq-grid > div > p { margin-bottom: 8px; font-size: 14px; }
-  .faq-list { border-top: 1px solid var(--color-border); }
-  details { border-bottom: 1px solid var(--color-border); }
-  summary { display: flex; align-items: center; gap: 20px; padding: 24px 0; font-size: 16px; cursor: pointer; list-style: none; transition: color 0.2s, padding 0.4s var(--ease-out); }
-  summary:hover, details[open] summary { padding-left: 8px; }
+  .faq-list { display: grid; gap: 10px; align-content: start; }
+  details { border: 1px solid var(--color-border); border-radius: var(--radius); background: color-mix(in srgb, var(--color-elevated) 35%, transparent); transition: border-color 0.3s, background 0.3s; }
+  details:hover { border-color: var(--color-muted); }
+  details[open] { border-color: color-mix(in srgb, var(--color-primary) 55%, var(--color-border)); background: color-mix(in srgb, var(--color-elevated) 75%, transparent); }
+  summary { display: flex; align-items: center; gap: 20px; padding: 22px 22px; border-radius: var(--radius); font-size: 16px; cursor: pointer; list-style: none; transition: color 0.2s, padding 0.4s var(--ease-out); }
+
   details[open] summary { color: var(--color-text); }
   details[open] summary > span { color: var(--color-primary); }
   summary::-webkit-details-marker { display: none; }
@@ -53,10 +55,10 @@ const link = whatsappLink(ajustes.whatsapp.numero, faqMessage(ajustes.marca.arti
   summary > span { font-variant-numeric: tabular-nums; transition: color 0.3s; }
   summary :global(svg) { margin-left: auto; flex-shrink: 0; color: var(--color-muted); transition: transform 0.45s var(--ease-out), color 0.3s; }
   details[open] summary :global(svg) { transform: rotate(135deg); color: var(--color-primary); }
-  details p { padding: 0 32px 24px 40px; font-size: 15px; line-height: 1.85; }
+  details p { padding: 0 56px 24px 62px; font-size: 15px; line-height: 1.85; }
   @media (max-width: 850px) { .faq-grid { grid-template-columns: 1fr; gap: 40px; } }
   @media (max-width: 600px) {
-    summary { gap: 14px; padding: 20px 0; font-size: 14px; }
-    details p { padding-inline: 0; font-size: 13px; }
+    summary { gap: 14px; padding: 18px 16px; font-size: 14px; }
+    details p { padding: 0 16px 20px; font-size: 13px; }
   }
 </style>

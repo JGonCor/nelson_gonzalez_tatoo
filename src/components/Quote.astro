@@ -173,7 +173,7 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
   .quote-mark { width: max-content; margin: 30px 0; color: var(--color-primary); }
   :global(.motion-ok) .quote-mark { animation: spin 40s linear infinite; }
   .quote-footnote { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
-  .quote-form { min-width: 0; }
+  .quote-form { min-width: 0; padding: clamp(22px, 3vw, 40px); border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--color-elevated) 40%, transparent); box-shadow: 0 30px 70px -45px #000c; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
   .full { grid-column: 1 / -1; }
   .chips legend { margin-bottom: 10px; font-size: 12px; font-weight: 500; }
@@ -181,7 +181,7 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
   .chips > div { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { position: relative; cursor: pointer; }
   .chip input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-  .chip span { display: block; padding: 11px 14px; font-size: 13px; border: 1px solid var(--color-border); background: var(--color-elevated); transition: border-color 0.2s, background 0.2s, transform 0.3s var(--ease-out); }
+  .chip span { display: block; padding: 11px 14px; font-size: 13px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-elevated); transition: border-color 0.2s, background 0.2s, transform 0.3s var(--ease-out); }
   .chip:hover span { border-color: var(--color-muted); transform: translateY(-2px); }
   .chip input:checked + span { border-color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 18%, transparent); }
   .chip input:focus-visible + span { outline: 3px solid var(--color-text); outline-offset: 2px; }
@@ -190,7 +190,7 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
   .privacy { margin-top: 8px; color: var(--color-muted); }
   .privacy a, .status a { text-decoration: underline; }
   .status:not([hidden]) { animation: rise 0.6s var(--ease-out) both; }
-  .status { margin-top: 20px; padding: 16px; font-size: 13px; border: 1px solid var(--whatsapp); line-height: 1.7; }
+  .status { margin-top: 20px; padding: 16px; font-size: 13px; border: 1px solid var(--whatsapp); border-radius: var(--radius); line-height: 1.7; }
   @media (max-width: 850px) {
     .quote-layout { grid-template-columns: 1fr; gap: 40px; }
     .quote-intro { position: static; }
@@ -199,5 +199,6 @@ const phoneOk = isValidPhone(ajustes.whatsapp.numero);
   @media (max-width: 600px) {
     .quote-intro h2 { font-size: 4.2rem; }
     .form-grid { grid-template-columns: 1fr; gap: 18px; }
+    .quote-form { padding: 20px 16px; }
   }
 </style>

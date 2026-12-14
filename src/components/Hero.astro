@@ -3,11 +3,12 @@ import IconArrowUpRight from '@tabler/icons-astro/dist/esm/icons/arrow-up-right.
 import IconArrowDown from '@tabler/icons-astro/dist/esm/icons/arrow-down.mjs';
 import IconArrowDownRight from '@tabler/icons-astro/dist/esm/icons/arrow-down-right.mjs';
 import IconAsterisk from '@tabler/icons-astro/dist/esm/icons/asterisk.mjs';
+import IconFlame from '@tabler/icons-astro/dist/esm/icons/flame.mjs';
 import Img from './Img.astro';
 import Lines from './Lines.astro';
 import { getSite } from '../lib/content';
 const site = await getSite();
-const { inicio, ajustes } = site;
+const { inicio, ajustes, urgencia } = site;
 const { marca } = ajustes;
 const galleryVisible = site.order.includes('galeria') && site.galeria.trabajos.length > 0;
 const next = site.order.find((id) => id !== 'inicio') ?? 'cotizar';
@@ -29,6 +30,20 @@ const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUp
   <div class="hero-shade" style={`--overlay:${(inicio.oscurecer ?? 55) / 100}`}></div>
 </div>
 <div class="hero-content container">
+  {
+    urgencia.mostrar && urgencia.texto?.trim() && (
+      <a
+        href={urgencia.link.href}
+        class="urgency"
+        {...(urgencia.link.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      >
+        <span class="urgency-dot" aria-hidden="true" />
+        <IconFlame size={16} stroke={2} aria-hidden="true" />
+        <span>{urgencia.texto}</span>
+        <IconArrowUpRight size={15} stroke={2} class="urgency-arrow" aria-hidden="true" />
+      </a>
+    )
+  }
   <div class="hero-eyebrow">
     <span class="red-dot"></span>
     {marca.rol}
@@ -71,6 +86,30 @@ const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUp
       radial-gradient(ellipse at 85% 20%, color-mix(in srgb, var(--color-primary) 18%, transparent), transparent 55%);
   }
   .hero-content { position: relative; z-index: 1; padding-top: clamp(150px, 20vh, 240px); padding-bottom: 140px; color: #fff; }
+  /* Etiqueta de urgencia: píldora de cristal con punto rojo que late y un brillo que la recorre. */
+  .urgency {
+    position: relative; overflow: hidden; isolation: isolate;
+    display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin-bottom: 30px; padding: 9px 16px 9px 14px;
+    border-radius: 999px; border: 1px solid color-mix(in srgb, var(--color-primary) 65%, transparent);
+    background: color-mix(in srgb, var(--color-primary) 22%, #08080899); backdrop-filter: blur(10px);
+    color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
+    box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--color-primary) 80%, transparent);
+    transition: transform 0.3s var(--ease-out), background 0.3s;
+  }
+  .urgency:hover { transform: translateY(-2px); background: color-mix(in srgb, var(--color-primary) 40%, #08080899); }
+  .urgency::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; transform: translateX(-120%);
+    background: linear-gradient(100deg, transparent 30%, #ffffff40 50%, transparent 70%);
+  }
+  .urgency > span:not(.urgency-dot) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .urgency :global(svg) { flex-shrink: 0; color: #ff8a80; }
+  .urgency :global(.urgency-arrow) { color: #fff; transition: transform 0.35s var(--ease-out); }
+  .urgency:hover :global(.urgency-arrow) { transform: translate(3px, -3px); }
+  .urgency-dot { position: relative; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--color-primary); }
+  :global(.motion-ok) .urgency { animation: rise 0.8s var(--ease-out) both; }
+  :global(.motion-ok) .urgency::after { animation: shine 3.2s 1.4s var(--ease-ink) 4; }
+  :global(.motion-ok) .urgency-dot { animation: ping 1.6s infinite; }
+  @keyframes shine { 60%, 100% { transform: translateX(120%); } }
   .hero-eyebrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 38px; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; }
   .red-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-primary); box-shadow: 0 0 0 0 var(--color-primary); }
   .hero-location { margin-left: 20px; color: #ddd; white-space: nowrap; }
@@ -131,6 +170,7 @@ const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUp
     .hero-content { padding-top: 140px; padding-bottom: 120px; }
     h1 { font-size: clamp(4.2rem, 16.8vw, 7rem); margin-bottom: 26px; }
     .hero-eyebrow { margin-bottom: 28px; letter-spacing: 0.12em; }
+    .urgency { margin-bottom: 22px; padding: 8px 14px 8px 12px; gap: 8px; font-size: 11px; letter-spacing: 0.06em; }
     .hero-bottom p { font-size: 1.25rem; }
     .hero-buttons { flex-direction: column; align-items: stretch; gap: 14px; }
     .hero-explore { justify-content: center; }
@@ -140,6 +180,7 @@ const stamp = [marca.artista, city, marca.rol].filter(Boolean).map((t) => t.toUp
   @media (orientation: landscape) and (max-height: 520px) {
     .hero-content { padding-top: 92px; padding-bottom: 36px; }
     .hero-eyebrow { margin-bottom: 14px; }
+    .urgency { margin-bottom: 12px; padding-block: 6px; }
     h1 { font-size: clamp(3rem, 19vh, 6rem); margin-bottom: 16px; }
     .hero-bottom { display: flex; align-items: end; gap: 24px; }
     .hero-bottom p { font-size: 1.1rem; }

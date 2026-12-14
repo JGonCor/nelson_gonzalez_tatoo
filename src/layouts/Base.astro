@@ -21,7 +21,22 @@ const luminance = (hex: string) => {
 };
 const primary = /^#[0-9a-f]{6}$/i.test(ajustes.marca.colorPrincipal) ? ajustes.marca.colorPrincipal : '#FF0000';
 const primaryInk = 1.05 / (luminance(primary) + 0.05) >= 4.5 ? '#ffffff' : '#080808';
-const css = `:root{--color-primary:${primary};--primary-ink:${primaryInk}}`;
+// Tarjetas de color (oferta): el color principal oscurecido con texto blanco. Si aun oscurecido no da
+// contraste AA con blanco (colores muy claros), se aclara y el texto pasa a negro.
+const mix = (hex: string, toward: number, amount: number) =>
+  '#' +
+  hex
+    .slice(1)
+    .match(/../g)!
+    .map((n) => Math.round(parseInt(n, 16) * amount + toward * (1 - amount)).toString(16).padStart(2, '0'))
+    .join('');
+const darkStrong = mix(primary, 0, 0.8);
+const cardDark = 1.05 / (luminance(darkStrong) + 0.05) >= 4.5;
+const cardStrong = cardDark ? darkStrong : mix(primary, 255, 0.85);
+const cardDeep = cardDark ? mix(primary, 0, 0.42) : mix(primary, 255, 0.55);
+const css =
+  `:root{--color-primary:${primary};--primary-ink:${primaryInk};` +
+  `--primary-strong:${cardStrong};--primary-deep:${cardDeep};--card-ink:${cardDark ? '#ffffff' : '#080808'}}`;
 
 const siteUrl = ajustes.seo.urlSitio || Astro.site?.href;
 const canonical = siteUrl ? new URL(Astro.url.pathname, siteUrl).href : undefined;
